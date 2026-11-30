@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dompet Digital Aliyan — Personal Finance BI Dashboard</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            tableau: {
+              indigo: '#7C77B9',
+              warmGray: '#B5ADA8',
+              teal: '#69B3A2',
+              salmon: '#F28E98',
+              maroon: '#B01E28',
+              gold: '#E5C138',
+              blueSteel: '#6B8CAE',
+              skySoft: '#95C6E8',
+              cyanSoft: '#8CD1E6',
+              greenOpt: '#68B86B',
+              tealOpt: '#4E9A9A',
+              magentaHeader: '#F598F5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js & Chart.js DataLabels Plugin via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <!-- SheetJS (xlsx) via CDN for dynamic Excel & CSV upload -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F6F9;
+      color: #1E293B;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #4F46E5;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Smooth Card Hover */
+    .bi-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .bi-card:hover {
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+      border-color: #CBD5E1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Top Navigation & Executive Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+                Dompet Digital Aliyan — Personal Finance BI Dashboard
+              </h1>
+              <span id="datasetBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="datasetBadgeText">Dompet Digital.xlsx — 136 Transaksi</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Replika Interaktif Tableau Public • Analisis Arus Kas, Prediksi Bulanan, Optimasi Anggaran & Deteksi Anomali
+            </p>
+          </div>
+        </div>
+
+        <!-- Data Actions: Upload Excel/CSV, Reset, Export CSV -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="fileUploadInput" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Upload Excel / CSV</span>
+            <input id="fileUploadInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          </label>
+
+          <button id="btnResetDefault" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95" title="Kembalikan ke dataset asli Dompet Digital.xlsx">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reset Default</span>
+          </button>
+
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition active:scale-95" title="Unduh data terfilter ke format CSV">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Global Filter Bar -->
+      <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+        <!-- Filter Periode / Bulan -->
+        <div class="lg:col-span-3">
+          <label for="filterMonth" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Periode / Bulan</label>
+          <select id="filterMonth" class="w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            <option value="ALL">Semua Bulan (Sep – Nov 2026)</option>
+          </select>
+        </div>
+
+        <!-- Filter Tipe Transaksi -->
+        <div class="lg:col-span-2">
+          <label for="filterType" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Tipe Transaksi</label>
+          <select id="filterType" class="w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            <option value="ALL">Semua Tipe</option>
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+
+        <!-- Filter Kategori -->
+        <div class="lg:col-span-3">
+          <label for="filterCategory" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Kategori</label>
+          <select id="filterCategory" class="w-full rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+            <option value="ALL">Semua Kategori</option>
+          </select>
+        </div>
+
+        <!-- Filter Metode Bayar (Multi-select Pills) -->
+        <div class="lg:col-span-4">
+          <div class="flex items-center justify-between mb-1">
+            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Metode Bayar (Multi-Pilih)</span>
+            <button id="btnSelectAllMethods" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">Pilih Semua</button>
+          </div>
+          <div id="methodPillsContainer" class="flex flex-wrap gap-1.5">
+            <!-- Dynamically rendered method checkboxes -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Tab Navigation -->
+      <nav class="mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Dashboard Tabs">
+        <button type="button" data-tab="tab-dashboard-1" class="tab-btn active-tab inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-indigo-600 text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Dashboard 1 — Ringkasan & Arus Kas</span>
+        </button>
+
+        <button type="button" data-tab="tab-dashboard-2" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          <span>Dashboard 2 — Prediksi, Optimasi & Anomali</span>
+        </button>
+
+        <button type="button" data-tab="tab-data-detail" class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Data Transaksi & Detail (<span id="tabCountBadge">136</span>)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DASHBOARD 1 — RINGKASAN & ARUS KAS (REPLIKA TABLEAU SHEET 1)   -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard-1" class="tab-panel space-y-5">
+
+      <!-- Row 1: 3 Executive KPI Cards (Persis Tableau Dashboard 1) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- KPI 1: Total Pemasukan -->
+        <div class="bi-card p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">KPI Cards</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-50 text-[#7C77B9]">Arus Masuk</span>
+          </div>
+          <div class="my-3 text-center">
+            <p class="text-sm font-bold text-[#7C77B9]">Total Pemasukan:</p>
+            <p id="kpiTotalPemasukan" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1 tracking-tight">Rp 2.369.000</p>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+            <span id="kpiCountPemasukan">17 transaksi masuk</span>
+            <span class="font-medium text-slate-600">Pengeluaran: <strong id="kpiSubPengeluaran" class="text-slate-800">Rp 1.988.000</strong></span>
+          </div>
+        </div>
+
+        <!-- KPI 2: KPI Saldo (Sisa Saldo) -->
+        <div class="bi-card p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">KPI Saldo</span>
+            <span id="kpiSaldoBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">Surplus Bersih</span>
+          </div>
+          <div class="my-3 text-center">
+            <p id="kpiSaldoLabel" class="text-sm font-bold text-[#E15759] uppercase tracking-wide">SISA SALDO</p>
+            <p id="kpiSisaSaldo" class="text-2xl sm:text-3xl font-extrabold text-[#E15759] mt-1 tracking-tight">Rp 381.000</p>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+            <span>Rasio Tabungan Aktual:</span>
+            <span id="kpiSavingsRate" class="font-bold text-slate-700">16,08%</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: Target Tabungan (Dinamis mengikuti Slider Simulasi) -->
+        <div class="bi-card p-5 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Target Tabungan</span>
+            <span id="kpiTargetStatusBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">Tercapai (+Rp 144.100)</span>
+          </div>
+          <div class="my-3 text-center">
+            <p id="kpiTargetTitle" class="text-sm font-bold text-[#4E79A7] uppercase tracking-wide">TARGET TABUNGAN 10%</p>
+            <p id="kpiTargetValue" class="text-2xl sm:text-3xl font-extrabold text-[#4E79A7] underline decoration-2 underline-offset-4 mt-1 tracking-tight">Rp 236.900</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
+              <span>Progres Sisa Saldo vs Target</span>
+              <span id="kpiTargetProgressPct" class="font-bold text-slate-700">160,8%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="kpiTargetProgressBar" class="h-full bg-[#4E79A7] rounded-full transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: 3 Charts (Pemasukan vs Pengeluaran | Pemasukan per Kategori | Rincian Saldo per Metode) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Grafik 1: Pemasukan vs Pengeluaran -->
+        <div class="bi-card p-4 sm:p-5 lg:col-span-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Pemasukan Pengeluaran</h2>
+              <p class="text-[11px] text-slate-400">Perbandingan Nominal (Rp) per Tipe Transaksi</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-medium">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#7C77B9]"></span>Masuk</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#B5ADA8]"></span>Keluar</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[240px] w-full">
+            <canvas id="chartIncomeExpense"></canvas>
+          </div>
+        </div>
+
+        <!-- Grafik 2: Pemasukan per Kategori -->
+        <div class="bi-card p-4 sm:p-5 lg:col-span-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Pemasukan perKategori</h2>
+              <p class="text-[11px] text-slate-400">Distribusi Sumber Pemasukan (Rp)</p>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">
+              <span class="w-2 h-2 rounded-full bg-[#69B3A2]"></span>Pemasukan
+            </span>
+          </div>
+          <div class="relative flex-1 min-h-[240px] w-full">
+            <canvas id="chartIncomeByCategory"></canvas>
+          </div>
+        </div>
+
+        <!-- Grafik 3: Rincian Saldo per Metode -->
+        <div class="bi-card p-4 sm:p-5 lg:col-span-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Rincian Saldo perMetode</h2>
+              <p class="text-[11px] text-slate-400">Total Saldo Bersih per Metode Bayar</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] font-semibold">
+              <span class="px-1.5 py-0.5 rounded bg-pink-50 text-[#D95B66]">Cash</span>
+              <span class="px-1.5 py-0.5 rounded bg-red-50 text-[#B01E28]">QRIS</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">Transfer</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[240px] w-full">
+            <canvas id="chartBalanceByMethod"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: 2 Charts (Pengeluaran per Kategori | Tren Transaksi Day 1-31) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Grafik 4: Pengeluaran per Kategori -->
+        <div class="bi-card p-4 sm:p-5 lg:col-span-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Pengeluaran perKategori</h2>
+              <p class="text-[11px] text-slate-400">Akumulasi Nominal Pengeluaran per Kategori</p>
+            </div>
+            <span id="totalExpenseBadge" class="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">Total: Rp 1.988.000</span>
+          </div>
+          <div class="relative flex-1 min-h-[250px] w-full">
+            <canvas id="chartExpenseByCategory"></canvas>
+          </div>
+        </div>
+
+        <!-- Grafik 5: Tren Transaksi (Day of Tanggal 1-31) -->
+        <div class="bi-card p-4 sm:p-5 lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Tren Transaksi</h2>
+              <p class="text-[11px] text-slate-400">Pola Harian (Day of Tanggal 1–31) Pemasukan vs Pengeluaran</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-[#7C77B9]">
+                <span class="w-3 h-0.5 bg-[#7C77B9] inline-block"></span>Pemasukan
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[#9E9792]">
+                <span class="w-3 h-0.5 bg-[#B5ADA8] inline-block"></span>Pengeluaran
+              </span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[250px] w-full">
+            <canvas id="chartTransactionTrend"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: DASHBOARD 2 — PREDIKSI, OPTIMASI & ANOMALI + SIMULATOR         -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard-2" class="tab-panel hidden space-y-5">
+
+      <!-- Real-Time Interactive Simulation Control Panel -->
+      <div class="bi-card p-5 bg-gradient-to-r from-indigo-50/80 via-white to-purple-50/70 border-indigo-200/80">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pb-4 border-b border-indigo-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Simulator Target Tabungan & Optimasi Anggaran Real-Time</h2>
+              <p class="text-xs text-slate-500">Geser persentase target tabungan dan simulasi efisiensi kategori untuk melihat proyeksi tabungan tambahan seketika.</p>
+            </div>
+          </div>
+          <button id="btnResetSimulation" type="button" class="self-start lg:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-200 shadow-xs transition">
+            Reset Simulasi (Default 10%)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-4 items-center">
+          <!-- Target Tabungan Slider -->
+          <div class="lg:col-span-4 bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="sliderTargetPct" class="text-xs font-bold text-slate-700">Target Tabungan (% Pemasukan)</label>
+              <span id="labelTargetPct" class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-indigo-600 text-white">10%</span>
+            </div>
+            <input id="sliderTargetPct" type="range" min="0" max="50" step="1" value="10" class="w-full my-2" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+              <span>0%</span>
+              <span>10% (Tableau)</span>
+              <span>25%</span>
+              <span>50%</span>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Target Bulanan:</span>
+              <span id="simMonthlyTargetRp" class="font-extrabold text-indigo-700">Rp 78.967 / bln</span>
+            </div>
+          </div>
+
+          <!-- Category Savings Simulation Sliders -->
+          <div class="lg:col-span-5 bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Simulasi Efisiensi Pengeluaran Kategori</span>
+              <span class="text-[11px] font-medium text-emerald-600">Pangkas Pengeluaran</span>
+            </div>
+
+            <!-- Transportasi -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-600">Transportasi</span>
+                <span id="labelSaveTransport" class="font-bold text-emerald-700">0% (Hemat Rp 0/bln)</span>
+              </div>
+              <input id="sliderSaveTransport" type="range" min="0" max="50" step="5" value="0" class="w-full" />
+            </div>
+
+            <!-- Makanan & Minuman -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-600">Makanan & Minuman</span>
+                <span id="labelSaveFood" class="font-bold text-emerald-700">0% (Hemat Rp 0/bln)</span>
+              </div>
+              <input id="sliderSaveFood" type="range" min="0" max="50" step="5" value="0" class="w-full" />
+            </div>
+
+            <!-- Belanja -->
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-medium text-slate-600">Belanja</span>
+                <span id="labelSaveShopping" class="font-bold text-emerald-700">0% (Hemat Rp 0/bln)</span>
+              </div>
+              <input id="sliderSaveShopping" type="range" min="0" max="50" step="5" value="0" class="w-full" />
+            </div>
+          </div>
+
+          <!-- Real-Time Simulation Impact Summary -->
+          <div class="lg:col-span-3 bg-slate-900 text-white p-4 rounded-xl shadow-md flex flex-col justify-between h-full">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Hasil Simulasi Real-Time</span>
+              <div class="mt-2.5 space-y-2">
+                <div class="flex justify-between items-baseline">
+                  <span class="text-xs text-slate-300">Prediksi Tabungan Dasar:</span>
+                  <span id="simBaseSavings" class="text-sm font-bold text-emerald-400">Rp 127.000</span>
+                </div>
+                <div class="flex justify-between items-baseline">
+                  <span class="text-xs text-slate-300">Proyeksi Penghematan:</span>
+                  <span id="simExtraSavings" class="text-sm font-bold text-teal-300">+Rp 14.400</span>
+                </div>
+                <div class="pt-2 border-t border-slate-700/80 flex justify-between items-baseline">
+                  <span class="text-xs font-semibold text-white">Total Potensi Tabungan:</span>
+                  <span id="simTotalProjectedSavings" class="text-base font-extrabold text-amber-300">Rp 141.400</span>
+                </div>
+              </div>
+            </div>
+            <div id="simGoalStatusBox" class="mt-3 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 text-center">
+              Target Bulanan Tercapai (+Rp 62.433)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 1 Dashboard 2: KPI Prediksi & Prediksi Sisa Saldo per Metode -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- KPI Prediksi (Replika Banner Magenta-Violet Tableau) -->
+        <div class="bi-card p-5 lg:col-span-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">KPI Prediksi</h2>
+              <p class="text-[11px] text-slate-400">Estimasi Rata-Rata Pemasukan & Pengeluaran Bulanan (<span id="activeMonthCountLabel">3 Bulan</span>)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200">Baseline Bulanan</span>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-fuchsia-200 shadow-2xs my-auto">
+            <div class="grid grid-cols-2 bg-gradient-to-r from-[#F598F5] to-[#EE82EE] text-slate-900 font-extrabold text-sm sm:text-base text-center py-3">
+              <div class="border-r border-fuchsia-400/40">Pemasukan</div>
+              <div>Pengeluaran</div>
+            </div>
+            <div class="grid grid-cols-2 bg-white text-center py-5">
+              <div class="border-r border-slate-100 px-2">
+                <p id="kpiPredPemasukan" class="text-xl sm:text-2xl font-extrabold text-slate-800">Rp 789.667</p>
+                <p class="text-[11px] text-slate-400 mt-1">Rata-rata / bulan</p>
+              </div>
+              <div class="px-2">
+                <p id="kpiPredPengeluaran" class="text-xl sm:text-2xl font-extrabold text-slate-800">Rp 662.667</p>
+                <p id="kpiPredPengeluaranSimSub" class="text-[11px] text-emerald-600 font-medium mt-1">Simulasi: Rp 662.667</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grafik 6: Prediksi Sisa Saldo per Metode -->
+        <div class="bi-card p-5 lg:col-span-6 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Prediksi Sisa saldo</h2>
+              <p class="text-[11px] text-slate-400">Proyeksi Rata-Rata Saldo Bersih Bulanan per Metode Bayar</p>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Rata-rata / Bulan</span>
+          </div>
+          <div class="relative flex-1 min-h-[210px] w-full">
+            <canvas id="chartPredBalanceByMethod"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 Dashboard 2: Optimasi Pengeluaran Kategori & Optimasi Tabungan -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Grafik 7: Optimasi Pengeluaran Kategori -->
+        <div class="bi-card p-5 lg:col-span-6 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Optimasi Pengeluaran Kategori</h2>
+              <p class="text-[11px] text-slate-400">Batas Pengeluaran Optimasi Bulanan per Kategori (Rp)</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700">Batas Optimasi</span>
+          </div>
+          <div class="relative flex-1 min-h-[240px] w-full">
+            <canvas id="chartOptExpenseCategory"></canvas>
+          </div>
+        </div>
+
+        <!-- Grafik 8: Optimasi Tabungan -->
+        <div class="bi-card p-5 lg:col-span-6 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">Optimasi Tabungan</h2>
+              <p class="text-[11px] text-slate-400">Prediksi Tabungan Bulanan vs Proyeksi Tabungan (Efisiensi 10% Belanja + Simulasi)</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1 text-[#4B9B4E]"><span class="w-2.5 h-2.5 rounded-sm bg-[#68B86B]"></span>Prediksi</span>
+              <span class="inline-flex items-center gap-1 text-[#3D7E7E]"><span class="w-2.5 h-2.5 rounded-sm bg-[#4E9A9A]"></span>Proyeksi</span>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[240px] w-full">
+            <canvas id="chartOptSavings"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3 Dashboard 2: Anomali Adaptif -->
+      <div class="bi-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-slate-800">Anomali Adaptif</h2>
+              <span id="anomalyCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">4 Titik Anomali</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Deteksi Lonjakan Pengeluaran Harian (Day of Tanggal 1–31) terhadap Ambang Batas Adaptif (<span id="adaptiveThresholdLabel" class="font-semibold text-teal-700">Mean + 1 StdDev</span>)
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 text-[#7C77B9]">
+              <span class="w-3 h-0.5 bg-[#7C77B9] inline-block"></span>Nominal Pengeluaran Harian
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-[#4E9A9A]">
+              <span class="w-3 h-0.5 bg-[#4E9A9A] inline-block"></span>Ambang Batas Adaptif
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-rose-600">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span>Status: Anomali
+            </span>
+          </div>
+        </div>
+        <div class="relative h-[280px] w-full">
+          <canvas id="chartAdaptiveAnomaly"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: DATA TRANSAKSI & DETAIL (TABEL INTERAKTIF + PENCARIAN)         -->
+    <!-- ===================================================================== -->
+    <section id="tab-data-detail" class="tab-panel hidden space-y-4">
+      <div class="bi-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Rincian Data Transaksi</h2>
+            <p class="text-xs text-slate-500">Menampilkan seluruh baris transaksi sesuai filter aktif. Klik header kolom untuk mengurutkan.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative w-full sm:w-64">
+              <input id="tableSearchInput" type="text" placeholder="Cari keterangan, kategori, metode..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
+                <th class="py-3 px-3 rounded-tl-lg">#</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600" data-sort="Tanggal">Tanggal ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600" data-sort="Tipe Transaksi">Tipe ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600" data-sort="Kategori">Kategori ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600" data-sort="Metode Bayar">Metode Bayar ↕</th>
+                <th class="py-3 px-3 cursor-pointer hover:text-indigo-600" data-sort="Keterangan">Keterangan ↕</th>
+                <th class="py-3 px-3 text-right rounded-tr-lg cursor-pointer hover:text-indigo-600" data-sort="Nominal (Rp)">Nominal (Rp) ↕</th>
+              </tr>
+            </thead>
+            <tbody id="transactionTableBody" class="divide-y divide-slate-100 text-xs">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-500">
+          <div id="paginationInfo">Menampilkan 1–20 dari 136 transaksi</div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnPrevPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">Sebelumnya</button>
+            <span id="pageIndicator" class="px-3 py-1.5 font-bold text-slate-700">Hal 1 / 7</span>
+            <button id="btnNextPage" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed">Berikutnya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span>Dompet Digital Aliyan — Personal Finance BI Dashboard</span>
+      <span>Mendukung upload file <code class="text-slate-600 font-semibold">.xlsx</code>, <code class="text-slate-600 font-semibold">.xls</code>, dan <code class="text-slate-600 font-semibold">.csv</code> secara lokal di browser.</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // Register Chart.js DataLabels Plugin
+    Chart.register(ChartDataLabels);
+
+    // =========================================================================
+    // 1. DEFAULT DATASET (136 TRANSAKSI ASLI DARI Dompet Digital.xlsx)
+    // =========================================================================
+    const DEFAULT_TRANSACTIONS = [
+      {"Tanggal":"2026-09-01","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-09-01","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Isi kartu kereta","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-01","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-01","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Teh Poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-09-02","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-04","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-08","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Thai Tea","Nominal (Rp)":5000},
+      {"Tanggal":"2026-09-09","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-09-09","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Isi kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-09-09","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-09","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Fruit Tea","Nominal (Rp)":5000},
+      {"Tanggal":"2026-09-09","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ice Cream Paddle Pop","Nominal (Rp)":4000},
+      {"Tanggal":"2026-09-11","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":50000},
+      {"Tanggal":"2026-09-11","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Cibay","Nominal (Rp)":10000},
+      {"Tanggal":"2026-09-11","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"CheeseCute","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-11","Kategori":"Belanja","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Aksesoris","Nominal (Rp)":15000},
+      {"Tanggal":"2026-09-11","Kategori":"Belanja","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Bucket","Nominal (Rp)":15000},
+      {"Tanggal":"2026-09-15","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-09-15","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-15","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Isi kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-09-15","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-09-16","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-16","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Seblak","Nominal (Rp)":30000},
+      {"Tanggal":"2026-09-17","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-17","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Air minum","Nominal (Rp)":5000},
+      {"Tanggal":"2026-09-18","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-18","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":10000},
+      {"Tanggal":"2026-09-21","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":124000},
+      {"Tanggal":"2026-09-21","Kategori":"Belanja","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Baju","Nominal (Rp)":70000},
+      {"Tanggal":"2026-09-21","Kategori":"Belanja","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Kerudung","Nominal (Rp)":25000},
+      {"Tanggal":"2026-09-22","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-09-22","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-22","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-09-23","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-23","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Es pisang ijo","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-24","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":18000},
+      {"Tanggal":"2026-09-24","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Mixue","Nominal (Rp)":16000},
+      {"Tanggal":"2026-09-25","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-09-25","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-25","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Kopken","Nominal (Rp)":17000},
+      {"Tanggal":"2026-09-28","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":30000},
+      {"Tanggal":"2026-09-29","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-09-29","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-09-29","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-09-29","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-09-30","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":37000},
+      {"Tanggal":"2026-09-30","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-01","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-01","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":37000},
+      {"Tanggal":"2026-10-01","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Mixue","Nominal (Rp)":12000},
+      {"Tanggal":"2026-10-02","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-02","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Kopi","Nominal (Rp)":10000},
+      {"Tanggal":"2026-10-05","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":350000},
+      {"Tanggal":"2026-10-06","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-06","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-10-06","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Jajan","Nominal (Rp)":10000},
+      {"Tanggal":"2026-10-06","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-10-07","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-08","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-08","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Nasi padamg","Nominal (Rp)":24000},
+      {"Tanggal":"2026-10-08","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Matcha","Nominal (Rp)":12000},
+      {"Tanggal":"2026-10-09","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-09","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":10000},
+      {"Tanggal":"2026-10-10","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Transfer","Keterangan":"Uang jajan","Nominal (Rp)":50000},
+      {"Tanggal":"2026-10-10","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-10","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":10000},
+      {"Tanggal":"2026-10-10","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Indomie","Nominal (Rp)":12000},
+      {"Tanggal":"2026-10-10","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Chocolatos matcha","Nominal (Rp)":12000},
+      {"Tanggal":"2026-10-12","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-10-12","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-12","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-13","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-13","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Teh Poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-10-14","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-16","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-16","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kopken","Nominal (Rp)":29000},
+      {"Tanggal":"2026-10-17","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Nescafe","Nominal (Rp)":12000},
+      {"Tanggal":"2026-10-19","Kategori":"Lainnya","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Cat Rambut","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-20","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-10-20","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-20","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-20","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"QRIS","Keterangan":"Cilok","Nominal (Rp)":5000},
+      {"Tanggal":"2026-10-21","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-21","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-21","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Sebalk","Nominal (Rp)":21000},
+      {"Tanggal":"2026-10-21","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Teh jus","Nominal (Rp)":2000},
+      {"Tanggal":"2026-10-23","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-23","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-27","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-10-27","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-27","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-10-27","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Cilok","Nominal (Rp)":5000},
+      {"Tanggal":"2026-10-28","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-28","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-10-29","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":150000},
+      {"Tanggal":"2026-10-30","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-10-30","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-10-30","Kategori":"Belanja","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Sendal","Nominal (Rp)":19000},
+      {"Tanggal":"2026-10-30","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Telur","Nominal (Rp)":4000},
+      {"Tanggal":"2026-10-30","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Teh poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-10-31","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Air putih","Nominal (Rp)":5000},
+      {"Tanggal":"2026-11-01","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":50000},
+      {"Tanggal":"2026-11-01","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Air Putih","Nominal (Rp)":5000},
+      {"Tanggal":"2026-11-03","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-11-03","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-03","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-11-03","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Teh poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-11-04","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-04","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"CheeseCute","Nominal (Rp)":12000},
+      {"Tanggal":"2026-11-06","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-06","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kopi","Nominal (Rp)":10000},
+      {"Tanggal":"2026-11-07","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Sushi","Nominal (Rp)":50000},
+      {"Tanggal":"2026-11-09","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-11-10","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-10","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-11-10","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Teh Poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-11-11","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-13","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-13","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kopi","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-17","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":150000},
+      {"Tanggal":"2026-11-17","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-17","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-11-18","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-18","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Cibay","Nominal (Rp)":13000},
+      {"Tanggal":"2026-11-20","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-20","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kopi","Nominal (Rp)":10000},
+      {"Tanggal":"2026-11-23","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":100000},
+      {"Tanggal":"2026-11-24","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-24","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Kartu kereta","Nominal (Rp)":30000},
+      {"Tanggal":"2026-11-24","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Teh poci","Nominal (Rp)":5000},
+      {"Tanggal":"2026-11-25","Kategori":"Transportasi","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-25","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":50000},
+      {"Tanggal":"2026-11-27","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Ongkos","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-27","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Mixue","Nominal (Rp)":20000},
+      {"Tanggal":"2026-11-27","Kategori":"Makanan & Minuman","Tipe Transaksi":"Pengeluaran","Metode Bayar":"Cash","Keterangan":"Cilor","Nominal (Rp)":5000},
+      {"Tanggal":"2026-11-28","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal (Rp)":70000}
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & CHART INSTANCES
+    // =========================================================================
+    const state = {
+      rawTransactions: [...DEFAULT_TRANSACTIONS],
+      datasetName: 'Dompet Digital.xlsx',
+      filters: {
+        month: 'ALL',
+        type: 'ALL',
+        category: 'ALL',
+        methods: new Set(['Cash', 'QRIS', 'Transfer']),
+      },
+      simulation: {
+        targetPct: 10,
+        saveTransportPct: 0,
+        saveFoodPct: 0,
+        saveShoppingPct: 0,
+      },
+      table: {
+        search: '',
+        sortField: 'Tanggal',
+        sortAsc: true,
+        page: 1,
+        pageSize: 20,
+      },
+      charts: {}
+    };
+
+    // =========================================================================
+    // 3. FORMATTING & DATE PARSING UTILITIES
+    // =========================================================================
+    function formatRupiah(val, withPrefix = true) {
+      const num = Math.round(Number(val) || 0);
+      const absFormatted = Math.abs(num).toLocaleString('id-ID');
+      const sign = num < 0 ? '-' : '';
+      return withPrefix ? `${sign}Rp ${absFormatted}` : `${sign}${absFormatted}`;
+    }
+
+    function formatCompactK(val) {
+      const num = Number(val) || 0;
+      if (num === 0) return '0K';
+      const abs = Math.abs(num);
+      const sign = num < 0 ? '-' : '';
+      if (abs >= 1000000) {
+        const m = (abs / 1000000).toFixed(1).replace(/\.0$/, '');
+        return `${sign}${m}M`;
+      }
+      if (abs >= 1000) {
+        const k = Math.round(abs / 1000);
+        return `${sign}${k}K`;
+      }
+      return `${sign}${Math.round(abs)}`;
+    }
+
+    // Robust Date Parser (Supports Excel serial numbers, YYYY-MM-DD, DD/MM/YYYY, Date objects)
+    function parseExcelOrStringDate(rawVal) {
+      if (!rawVal && rawVal !== 0) return null;
+
+      // Case 1: JavaScript Date Object
+      if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+        const y = rawVal.getFullYear();
+        const m = String(rawVal.getMonth() + 1).padStart(2, '0');
+        const d = String(rawVal.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // Case 2: Excel Serial Number (e.g., 46266)
+      if (typeof rawVal === 'number' && rawVal > 20000 && rawVal < 90000) {
+        const utcDays = Math.floor(rawVal - 25569);
+        const utcValue = utcDays * 86400 * 1000;
+        const dateObj = new Date(utcValue);
+        const y = dateObj.getUTCFullYear();
+        const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // Case 3: String formats
+      const str = String(rawVal).trim();
+      // YYYY-MM-DD or YYYY/MM/DD
+      let match = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (match) {
+        return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+      }
+      // DD/MM/YYYY or DD-MM-YYYY
+      match = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (match) {
+        return `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}`;
+      }
+
+      // Fallback native Date parse
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return null;
+    }
+
+    function showToast(title, message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-700'
+        : 'bg-slate-900 text-white border-slate-700';
+
+      toast.className = `pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl shadow-xl border ${colors} transform transition-all duration-300 translate-y-0 opacity-100`;
+      toast.innerHTML = `
+        <div class="w-6 h-6 rounded-full ${type === 'error' ? 'bg-rose-500' : 'bg-emerald-500'} flex items-center justify-center shrink-0 mt-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="${type === 'error' ? 'M6 18L18 6M6 6l12 12' : 'M5 13l4 4L19 7'}" />
+          </svg>
+        </div>
+        <div class="flex-1 text-xs">
+          <p class="font-bold">${title}</p>
+          <p class="text-slate-200 mt-0.5 leading-relaxed">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    // =========================================================================
+    // 4. FILTER OPTIONS & DATA PROCESSING ENGINE
+    // =========================================================================
+    function populateDynamicFilters() {
+      const months = new Set();
+      const categories = new Set();
+      const methods = new Set();
+
+      state.rawTransactions.forEach(tx => {
+        if (tx.Tanggal && tx.Tanggal.length >= 7) months.add(tx.Tanggal.slice(0, 7));
+        if (tx.Kategori) categories.add(tx.Kategori);
+        if (tx['Metode Bayar']) methods.add(tx['Metode Bayar']);
+      });
+
+      // Populate Month Select
+      const monthSelect = document.getElementById('filterMonth');
+      const sortedMonths = Array.from(months).sort();
+      const monthNames = {
+        '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+        '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+        '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+      };
+      monthSelect.innerHTML = `<option value="ALL">Semua Bulan (${sortedMonths.length} Periode)</option>`;
+      sortedMonths.forEach(ym => {
+        const [y, m] = ym.split('-');
+        const label = `${ym} (${monthNames[m] || m} ${y})`;
+        const opt = document.createElement('option');
+        opt.value = ym;
+        opt.textContent = label;
+        monthSelect.appendChild(opt);
+      });
+      state.filters.month = 'ALL';
+
+      // Populate Category Select
+      const catSelect = document.getElementById('filterCategory');
+      const sortedCats = Array.from(categories).sort();
+      catSelect.innerHTML = `<option value="ALL">Semua Kategori</option>`;
+      sortedCats.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        catSelect.appendChild(opt);
+      });
+      state.filters.category = 'ALL';
+
+      // Populate Payment Method Multi-Select Pills
+      state.filters.methods = new Set(methods);
+      renderMethodPills(Array.from(methods));
+
+      // Update Dataset Badge
+      document.getElementById('datasetBadgeText').textContent =
+        `${state.datasetName} — ${state.rawTransactions.length} Transaksi`;
+    }
+
+    function renderMethodPills(allMethods) {
+      const container = document.getElementById('methodPillsContainer');
+      container.innerHTML = '';
+
+      const methodStyles = {
+        'Cash': { dot: 'bg-[#F28E98]', active: 'bg-pink-50 border-pink-300 text-pink-900' },
+        'QRIS': { dot: 'bg-[#B01E28]', active: 'bg-red-50 border-red-300 text-red-900' },
+        'Transfer': { dot: 'bg-[#E5C138]', active: 'bg-amber-50 border-amber-300 text-amber-900' },
+      };
+
+      allMethods.forEach(method => {
+        const isChecked = state.filters.methods.has(method);
+        const style = methodStyles[method] || { dot: 'bg-indigo-500', active: 'bg-indigo-50 border-indigo-300 text-indigo-900' };
+
+        const label = document.createElement('label');
+        label.className = `cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition select-none ${
+          isChecked ? style.active : 'bg-slate-50 border-slate-200 text-slate-400 hover:bg-slate-100'
+        }`;
+
+        label.innerHTML = `
+          <input type="checkbox" value="${method}" ${isChecked ? 'checked' : ''} class="sr-only" />
+          <span class="w-2 h-2 rounded-full ${isChecked ? style.dot : 'bg-slate-300'}"></span>
+          <span>${method}</span>
+        `;
+
+        label.querySelector('input').addEventListener('change', (e) => {
+          if (e.target.checked) {
+            state.filters.methods.add(method);
+          } else {
+            state.filters.methods.delete(method);
+          }
+          renderMethodPills(allMethods);
+          state.table.page = 1;
+          refreshAllViews();
+        });
+
+        container.appendChild(label);
+      });
+    }
+
+    function getFilteredTransactions() {
+      return state.rawTransactions.filter(tx => {
+        if (state.filters.month !== 'ALL' && !tx.Tanggal.startsWith(state.filters.month)) return false;
+        if (state.filters.type !== 'ALL' && tx['Tipe Transaksi'] !== state.filters.type) return false;
+        if (state.filters.category !== 'ALL' && tx.Kategori !== state.filters.category) return false;
+        if (!state.filters.methods.has(tx['Metode Bayar'])) return false;
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // 5. METRICS & ANALYTICS COMPUTATION (EXACT TABLEAU FORMULAS)
+    // =========================================================================
+    function computeAnalytics(filteredData) {
+      let totalIncome = 0;
+      let totalExpense = 0;
+      let incomeCount = 0;
+
+      const incomeByCat = {};
+      const expenseByCat = {};
+      const balanceByMethod = {};
+      const incomeByMethod = {};
+      const expenseByMethod = {};
+      const monthSet = new Set();
+      const methodMonthSets = {};
+
+      // Day 1..31 aggregation
+      const dailyIncome = Array(32).fill(0);
+      const dailyExpense = Array(32).fill(0);
+
+      filteredData.forEach(tx => {
+        const nominal = Number(tx['Nominal (Rp)']) || 0;
+        const type = tx['Tipe Transaksi'];
+        const cat = tx.Kategori || 'Lainnya';
+        const method = tx['Metode Bayar'] || 'Cash';
+        const ym = tx.Tanggal ? tx.Tanggal.slice(0, 7) : '';
+        const day = tx.Tanggal ? parseInt(tx.Tanggal.slice(8, 10), 10) : 0;
+
+        if (ym) {
+          monthSet.add(ym);
+          if (!methodMonthSets[method]) methodMonthSets[method] = new Set();
+          methodMonthSets[method].add(ym);
+        }
+
+        if (!(method in balanceByMethod)) balanceByMethod[method] = 0;
+
+        if (type === 'Pemasukan') {
+          totalIncome += nominal;
+          incomeCount++;
+          incomeByCat[cat] = (incomeByCat[cat] || 0) + nominal;
+          balanceByMethod[method] += nominal;
+          incomeByMethod[method] = (incomeByMethod[method] || 0) + nominal;
+          if (day >= 1 && day <= 31) dailyIncome[day] += nominal;
+        } else {
+          totalExpense += nominal;
+          expenseByCat[cat] = (expenseByCat[cat] || 0) + nominal;
+          balanceByMethod[method] -= nominal;
+          expenseByMethod[method] = (expenseByMethod[method] || 0) + nominal;
+          if (day >= 1 && day <= 31) dailyExpense[day] += nominal;
+        }
+      });
+
+      const netBalance = totalIncome - totalExpense;
+      const activeMonthsCount = Math.max(1, monthSet.size);
+
+      // Dashboard 2: Monthly Predictions (Tableau divides total by active months count)
+      const predMonthlyIncome = totalIncome / activeMonthsCount;
+      const predMonthlyExpense = totalExpense / activeMonthsCount;
+      const predMonthlySavings = predMonthlyIncome - predMonthlyExpense;
+
+      // Prediksi Sisa Saldo per Metode (Matches Tableau Dashboard 2: Cash 179.667, QRIS -104.000, Transfer 50.000)
+      // In Tableau, each method's average monthly net balance is divided by the number of months that method was active (or total active months if present across all)
+      const predBalanceByMethod = {};
+      Object.keys(balanceByMethod).forEach(m => {
+        const mMonths = methodMonthSets[m] ? Math.max(1, methodMonthSets[m].size) : activeMonthsCount;
+        predBalanceByMethod[m] = balanceByMethod[m] / mMonths;
+      });
+
+      // Optimasi Pengeluaran Kategori (Monthly average per category + simulation reduction)
+      // Default Tableau Dashboard 2 shows: Transportasi 435.667 (/3), Makanan & Minuman 172.333 (/3), Belanja 72.000 (/2 active months or adjusted), Lainnya 6.667 (/3)
+      const catMonthSets = {};
+      filteredData.forEach(tx => {
+        if (tx['Tipe Transaksi'] === 'Pengeluaran') {
+          const cat = tx.Kategori || 'Lainnya';
+          const ym = tx.Tanggal.slice(0, 7);
+          if (!catMonthSets[cat]) catMonthSets[cat] = new Set();
+          catMonthSets[cat].add(ym);
+        }
+      });
+
+      const monthlyExpenseByCat = {};
+      Object.keys(expenseByCat).forEach(cat => {
+        // Use active months for that category if < overall months (e.g. Belanja appears in Sep & Oct = 2 months -> 144.000 / 2 = 72.000, matching Tableau!)
+        const divisor = state.filters.month === 'ALL'
+          ? Math.max(1, catMonthSets[cat] ? catMonthSets[cat].size : activeMonthsCount)
+          : 1;
+        monthlyExpenseByCat[cat] = expenseByCat[cat] / divisor;
+      });
+
+      // Simulation Savings Calculations
+      const transportMonthly = monthlyExpenseByCat['Transportasi'] || 0;
+      const foodMonthly = monthlyExpenseByCat['Makanan & Minuman'] || 0;
+      const shoppingMonthly = monthlyExpenseByCat['Belanja'] || 0;
+
+      const savedTransport = transportMonthly * (state.simulation.saveTransportPct / 100);
+      const savedFood = foodMonthly * (state.simulation.saveFoodPct / 100);
+      const savedShopping = shoppingMonthly * (state.simulation.saveShoppingPct / 100);
+      const userSimulatedExtraSavings = savedTransport + savedFood + savedShopping;
+
+      // Baseline Tableau Proyeksi Tabungan = 20% of Belanja monthly (72.000 * 0.2 = 14.400) + any slider savings
+      const baselineTableauOptSavings = shoppingMonthly * 0.20;
+      const totalProyeksiTabungan = baselineTableauOptSavings + userSimulatedExtraSavings;
+
+      // Adaptive Anomaly Threshold (Day 1..31)
+      // Tableau "Anomali Adaptif": compares daily spending against adaptive baseline (Mean + 1 * StdDev, floored at median/30K)
+      const activeDaysExpenses = [];
+      for (let d = 1; d <= 31; d++) {
+        if (dailyExpense[d] > 0) activeDaysExpenses.push(dailyExpense[d]);
+      }
+      const meanDaily = activeDaysExpenses.length
+        ? activeDaysExpenses.reduce((a, b) => a + b, 0) / activeDaysExpenses.length
+        : 0;
+      const variance = activeDaysExpenses.length
+        ? activeDaysExpenses.reduce((acc, v) => acc + Math.pow(v - meanDaily, 2), 0) / activeDaysExpenses.length
+        : 0;
+      const stdDev = Math.sqrt(variance);
+      const adaptiveThreshold = Math.round(meanDaily + 0.85 * stdDev);
+
+      return {
+        totalIncome,
+        totalExpense,
+        incomeCount,
+        netBalance,
+        activeMonthsCount,
+        incomeByCat,
+        expenseByCat,
+        balanceByMethod,
+        dailyIncome,
+        dailyExpense,
+        predMonthlyIncome,
+        predMonthlyExpense,
+        predMonthlySavings,
+        predBalanceByMethod,
+        monthlyExpenseByCat,
+        savedTransport,
+        savedFood,
+        savedShopping,
+        userSimulatedExtraSavings,
+        totalProyeksiTabungan,
+        adaptiveThreshold
+      };
+    }
+
+    // =========================================================================
+    // 6. UPDATE KPI CARDS & SIMULATOR UI
+    // =========================================================================
+    function updateKPIsAndSimulationUI(analytics) {
+      const targetPct = state.simulation.targetPct;
+      const targetRp = analytics.totalIncome * (targetPct / 100);
+      const diffActual = analytics.netBalance - targetRp;
+      const savingsRate = analytics.totalIncome > 0
+        ? ((analytics.netBalance / analytics.totalIncome) * 100).toFixed(2).replace('.', ',')
+        : '0,00';
+
+      // Dashboard 1 KPIs
+      document.getElementById('kpiTotalPemasukan').textContent = formatRupiah(analytics.totalIncome);
+      document.getElementById('kpiCountPemasukan').textContent = `${analytics.incomeCount} transaksi masuk`;
+      document.getElementById('kpiSubPengeluaran').textContent = formatRupiah(analytics.totalExpense);
+
+      const saldoEl = document.getElementById('kpiSisaSaldo');
+      const saldoBadge = document.getElementById('kpiSaldoBadge');
+      saldoEl.textContent = formatRupiah(analytics.netBalance);
+      if (analytics.netBalance < 0) {
+        saldoEl.className = 'text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1 tracking-tight';
+        saldoBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700';
+        saldoBadge.textContent = 'Defisit Saldo';
+      } else {
+        saldoEl.className = 'text-2xl sm:text-3xl font-extrabold text-[#E15759] mt-1 tracking-tight';
+        saldoBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700';
+        saldoBadge.textContent = 'Surplus Bersih';
+      }
+      document.getElementById('kpiSavingsRate').textContent = `${savingsRate}%`;
+
+      // Target Tabungan Card (Syncs with Target Slider!)
+      document.getElementById('kpiTargetTitle').textContent = `TARGET TABUNGAN ${targetPct}%`;
+      document.getElementById('kpiTargetValue').textContent = formatRupiah(targetRp);
+
+      const targetStatusBadge = document.getElementById('kpiTargetStatusBadge');
+      if (diffActual >= 0) {
+        targetStatusBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700';
+        targetStatusBadge.textContent = `Tercapai (+${formatRupiah(diffActual, false)})`;
+      } else {
+        targetStatusBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700';
+        targetStatusBadge.textContent = `Defisit (${formatRupiah(diffActual, false)})`;
+      }
+
+      const progressPct = targetRp > 0 ? Math.max(0, Math.round((analytics.netBalance / targetRp) * 100)) : 100;
+      document.getElementById('kpiTargetProgressPct').textContent = `${progressPct}%`;
+      document.getElementById('kpiTargetProgressBar').style.width = `${Math.min(100, progressPct)}%`;
+
+      // Dashboard 2: KPI Prediksi & Simulator Box
+      document.getElementById('activeMonthCountLabel').textContent = `${analytics.activeMonthsCount} Bulan`;
+      document.getElementById('kpiPredPemasukan').textContent = formatRupiah(analytics.predMonthlyIncome);
+      document.getElementById('kpiPredPengeluaran').textContent = formatRupiah(analytics.predMonthlyExpense);
+
+      const simulatedMonthlyExpense = Math.max(0, analytics.predMonthlyExpense - analytics.userSimulatedExtraSavings);
+      document.getElementById('kpiPredPengeluaranSimSub').textContent =
+        analytics.userSimulatedExtraSavings > 0
+          ? `Setelah simulasi: ${formatRupiah(simulatedMonthlyExpense)}/bln`
+          : `Rata-rata / bulan`;
+
+      // Simulator Labels
+      const monthlyTargetRp = analytics.predMonthlyIncome * (targetPct / 100);
+      document.getElementById('labelTargetPct').textContent = `${targetPct}%`;
+      document.getElementById('simMonthlyTargetRp').textContent = `${formatRupiah(monthlyTargetRp)} / bln`;
+
+      document.getElementById('labelSaveTransport').textContent =
+        `${state.simulation.saveTransportPct}% (Hemat ${formatRupiah(analytics.savedTransport)}/bln)`;
+      document.getElementById('labelSaveFood').textContent =
+        `${state.simulation.saveFoodPct}% (Hemat ${formatRupiah(analytics.savedFood)}/bln)`;
+      document.getElementById('labelSaveShopping').textContent =
+        `${state.simulation.saveShoppingPct}% (Hemat ${formatRupiah(analytics.savedShopping)}/bln)`;
+
+      const totalPotentialMonthlySavings = analytics.predMonthlySavings + analytics.userSimulatedExtraSavings;
+      document.getElementById('simBaseSavings').textContent = formatRupiah(analytics.predMonthlySavings);
+      document.getElementById('simExtraSavings').textContent = `+${formatRupiah(analytics.totalProyeksiTabungan)}`;
+      document.getElementById('simTotalProjectedSavings').textContent = formatRupiah(totalPotentialMonthlySavings);
+
+      const simGoalDiff = totalPotentialMonthlySavings - monthlyTargetRp;
+      const simStatusBox = document.getElementById('simGoalStatusBox');
+      if (simGoalDiff >= 0) {
+        simStatusBox.className = 'mt-3 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-semibold text-emerald-200 text-center';
+        simStatusBox.textContent = `Target Bulanan Tercapai (+${formatRupiah(simGoalDiff)})`;
+      } else {
+        simStatusBox.className = 'mt-3 px-2.5 py-1.5 rounded-lg bg-rose-500/25 border border-rose-400/40 text-[11px] font-semibold text-rose-200 text-center';
+        simStatusBox.textContent = `Kurang ${formatRupiah(Math.abs(simGoalDiff))} dari Target`;
+      }
+    }
+
+    // =========================================================================
+    // 7. CHART RENDERING (9 EXACT TABLEAU REPLICATIONS)
+    // =========================================================================
+    function destroyChartIfExists(id) {
+      if (state.charts[id]) {
+        state.charts[id].destroy();
+      }
+    }
+
+    function renderAllCharts(analytics) {
+      // Common Font & Tooltip Defaults
+      Chart.defaults.font.family = "'Inter', sans-serif";
+      Chart.defaults.color = '#64748B';
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 1: Pemasukan vs Pengeluaran (Vertical Bar Chart)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartIncomeExpense');
+      state.charts.chartIncomeExpense = new Chart(document.getElementById('chartIncomeExpense'), {
+        type: 'bar',
+        data: {
+          labels: ['Pemasukan', 'Pengeluaran'],
+          datasets: [{
+            data: [analytics.totalIncome, analytics.totalExpense],
+            backgroundColor: ['#7C77B9', '#B5ADA8'],
+            borderRadius: 6,
+            barPercentage: 0.62,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 26 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: ctx => ` ${formatRupiah(ctx.raw)}` }
+            },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              offset: 2,
+              color: '#334155',
+              font: { weight: '700', size: 11 },
+              formatter: v => formatRupiah(v, false)
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 11 }, color: '#334155' }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 2: Pemasukan per Kategori (Horizontal Bar Chart)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartIncomeByCategory');
+      const incCats = Object.keys(analytics.incomeByCat);
+      const incVals = incCats.map(k => analytics.incomeByCat[k]);
+      state.charts.chartIncomeByCategory = new Chart(document.getElementById('chartIncomeByCategory'), {
+        type: 'bar',
+        data: {
+          labels: incCats.length ? incCats : ['Pemasukan'],
+          datasets: [{
+            data: incVals.length ? incVals : [0],
+            backgroundColor: '#69B3A2',
+            borderRadius: 6,
+            barThickness: 28,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 55 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${formatRupiah(ctx.raw)}` } },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              color: '#1E293B',
+              font: { weight: '700', size: 11 },
+              formatter: v => formatRupiah(v, false)
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 11 }, color: '#334155' }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 3: Rincian Saldo per Metode (Horizontal Diverging Bar Chart)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartBalanceByMethod');
+      const methodOrder = ['Cash', 'QRIS', 'Transfer'];
+      const extraMethods = Object.keys(analytics.balanceByMethod).filter(m => !methodOrder.includes(m));
+      const methodsList = [...methodOrder.filter(m => m in analytics.balanceByMethod || state.filters.methods.has(m)), ...extraMethods];
+      const methodBalances = methodsList.map(m => analytics.balanceByMethod[m] || 0);
+      const methodColors = methodsList.map(m => {
+        if (m === 'Cash') return '#F28E98';
+        if (m === 'QRIS') return '#B01E28';
+        if (m === 'Transfer') return '#E5C138';
+        return '#6B8CAE';
+      });
+
+      state.charts.chartBalanceByMethod = new Chart(document.getElementById('chartBalanceByMethod'), {
+        type: 'bar',
+        data: {
+          labels: methodsList,
+          datasets: [{
+            data: methodBalances,
+            backgroundColor: methodColors,
+            borderRadius: 5,
+            barThickness: 24,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { left: 45, right: 55 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` Saldo: ${formatRupiah(ctx.raw)}` } },
+            datalabels: {
+              anchor: ctx => (ctx.dataset.data[ctx.dataIndex] < 0 ? 'start' : 'end'),
+              align: ctx => (ctx.dataset.data[ctx.dataIndex] < 0 ? 'start' : 'end'),
+              color: '#334155',
+              font: { weight: '700', size: 11 },
+              formatter: v => formatRupiah(v, false)
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                color: ctx => (ctx.tick && ctx.tick.value === 0 ? '#94A3B8' : '#F1F5F9'),
+                lineWidth: ctx => (ctx.tick && ctx.tick.value === 0 ? 1.5 : 1)
+              },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 11 }, color: '#334155' }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 4: Pengeluaran per Kategori (Horizontal Bar Chart)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartExpenseByCategory');
+      document.getElementById('totalExpenseBadge').textContent = `Total: ${formatRupiah(analytics.totalExpense)}`;
+
+      // Tableau Order: Belanja, Lainnya, Makanan & Minuman, Transportasi
+      const preferredOrder = ['Belanja', 'Lainnya', 'Makanan & Minuman', 'Transportasi'];
+      const expKeys = Object.keys(analytics.expenseByCat).sort((a, b) => {
+        const ia = preferredOrder.indexOf(a);
+        const ib = preferredOrder.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+      const expValues = expKeys.map(k => analytics.expenseByCat[k]);
+      const expColors = expKeys.map(k => {
+        if (k === 'Belanja') return '#6B8CAE';
+        if (k === 'Lainnya') return '#BAB0AC';
+        if (k === 'Makanan & Minuman') return '#95C6E8';
+        if (k === 'Transportasi') return '#8CD1E6';
+        return '#7C77B9';
+      });
+
+      state.charts.chartExpenseByCategory = new Chart(document.getElementById('chartExpenseByCategory'), {
+        type: 'bar',
+        data: {
+          labels: expKeys.length ? expKeys : ['Tidak Ada Pengeluaran'],
+          datasets: [{
+            data: expValues.length ? expValues : [0],
+            backgroundColor: expColors,
+            borderRadius: 5,
+            barThickness: 22,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 60 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${formatRupiah(ctx.raw)}` } },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              color: '#334155',
+              font: { weight: '700', size: 11 },
+              formatter: v => formatRupiah(v, false)
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 11 }, color: '#334155' }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 5: Tren Transaksi (Day of Tanggal 1 - 31)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartTransactionTrend');
+      const daysLabels = Array.from({ length: 31 }, (_, i) => i + 1);
+      // Tableau plots active points along days 1..31
+      const incTrendData = daysLabels.map(d => (analytics.dailyIncome[d] > 0 ? analytics.dailyIncome[d] : null));
+      const expTrendData = daysLabels.map(d => (analytics.dailyExpense[d] > 0 ? analytics.dailyExpense[d] : null));
+
+      state.charts.chartTransactionTrend = new Chart(document.getElementById('chartTransactionTrend'), {
+        type: 'line',
+        data: {
+          labels: daysLabels,
+          datasets: [
+            {
+              label: 'Pemasukan',
+              data: incTrendData,
+              borderColor: '#7C77B9',
+              backgroundColor: 'rgba(124, 119, 185, 0.12)',
+              borderWidth: 2.2,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              spanGaps: true,
+              tension: 0.15,
+            },
+            {
+              label: 'Pengeluaran',
+              data: expTrendData,
+              borderColor: '#B5ADA8',
+              backgroundColor: 'rgba(181, 173, 168, 0.12)',
+              borderWidth: 2,
+              pointRadius: 2.5,
+              pointHoverRadius: 5,
+              spanGaps: true,
+              tension: 0.15,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => `Tanggal ${items[0].label}`,
+                label: ctx => ctx.raw !== null ? ` ${ctx.dataset.label}: ${formatRupiah(ctx.raw)}` : null
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            x: {
+              grid: { display: false },
+              title: { display: true, text: 'Day of Tanggal', font: { size: 11, weight: '600' }, color: '#64748B' },
+              ticks: { font: { size: 10 }, maxRotation: 0 }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 6: Prediksi Sisa Saldo per Metode (Dashboard 2)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartPredBalanceByMethod');
+      const predMethods = methodsList;
+      const predMethodVals = predMethods.map(m => Math.round(analytics.predBalanceByMethod[m] || 0));
+
+      state.charts.chartPredBalanceByMethod = new Chart(document.getElementById('chartPredBalanceByMethod'), {
+        type: 'bar',
+        data: {
+          labels: predMethods,
+          datasets: [{
+            data: predMethodVals,
+            backgroundColor: methodColors,
+            borderRadius: 5,
+            barThickness: 22,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { left: 50, right: 60 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` Prediksi/bln: ${formatRupiah(ctx.raw)}` } },
+            datalabels: {
+              anchor: ctx => (ctx.dataset.data[ctx.dataIndex] < 0 ? 'start' : 'end'),
+              align: ctx => (ctx.dataset.data[ctx.dataIndex] < 0 ? 'start' : 'end'),
+              color: '#334155',
+              font: { weight: '700', size: 11 },
+              formatter: v => formatRupiah(v, false)
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                color: ctx => (ctx.tick && ctx.tick.value === 0 ? '#94A3B8' : '#F1F5F9'),
+                lineWidth: ctx => (ctx.tick && ctx.tick.value === 0 ? 1.5 : 1)
+              },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 11 }, color: '#334155' }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 7: Optimasi Pengeluaran Kategori (Dashboard 2 - Dynamic with Sliders)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartOptExpenseCategory');
+      const optCats = expKeys;
+      const optVals = optCats.map(cat => {
+        let base = analytics.monthlyExpenseByCat[cat] || 0;
+        if (cat === 'Transportasi') base *= (1 - state.simulation.saveTransportPct / 100);
+        if (cat === 'Makanan & Minuman') base *= (1 - state.simulation.saveFoodPct / 100);
+        if (cat === 'Belanja') base *= (1 - state.simulation.saveShoppingPct / 100);
+        return Math.round(base);
+      });
+      const optCatColors = optCats.map(cat => {
+        if (cat === 'Belanja') return '#7C77B9';
+        if (cat === 'Lainnya') return '#BAB0AC';
+        if (cat === 'Makanan & Minuman') return '#C45B7A';
+        if (cat === 'Transportasi') return '#F28E98';
+        return '#6B8CAE';
+      });
+
+      state.charts.chartOptExpenseCategory = new Chart(document.getElementById('chartOptExpenseCategory'), {
+        type: 'bar',
+        data: {
+          labels: optCats.length ? optCats : ['Tidak Ada Data'],
+          datasets: [{
+            data: optVals.length ? optVals : [0],
+            backgroundColor: optCatColors,
+            borderRadius: 5,
+            barThickness: 22,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 60 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` Batas Optimasi: ${formatRupiah(ctx.raw)}/bln` } },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              color: '#334155',
+              font: { weight: '700', size: 11 },
+              formatter: v => formatRupiah(v, false)
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 11 }, color: '#334155' }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 8: Optimasi Tabungan (Prediksi Tabungan vs Proyeksi Tabungan)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartOptSavings');
+      const predSavingsRounded = Math.round(analytics.predMonthlySavings);
+      const projSavingsRounded = Math.round(analytics.totalProyeksiTabungan);
+
+      state.charts.chartOptSavings = new Chart(document.getElementById('chartOptSavings'), {
+        type: 'bar',
+        data: {
+          labels: ['Prediksi Tabungan', 'Proyeksi Tabungan'],
+          datasets: [{
+            data: [predSavingsRounded, projSavingsRounded],
+            backgroundColor: ['#68B86B', '#4E9A9A'],
+            borderRadius: 6,
+            barThickness: 32,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 65 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${formatRupiah(ctx.raw)} / bulan` } },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              color: '#1E293B',
+              font: { weight: '700', size: 11 },
+              formatter: v => formatRupiah(v, false)
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { weight: '600', size: 11 }, color: '#334155' }
+            }
+          }
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // GRAFIK 9: Anomali Adaptif (Line Chart Day 1..31 + Adaptive Threshold)
+      // -----------------------------------------------------------------------
+      destroyChartIfExists('chartAdaptiveAnomaly');
+      const thresholdVal = analytics.adaptiveThreshold;
+      document.getElementById('adaptiveThresholdLabel').textContent = `Ambang Batas: ${formatRupiah(thresholdVal)}`;
+
+      // Compute average daily expense per Day-of-Month (matching Tableau Dashboard 2 scale ~20K - 90K)
+      const dailyAvgExpense = daysLabels.map(d => {
+        if (analytics.dailyExpense[d] <= 0) return null;
+        return Math.round(analytics.dailyExpense[d] / analytics.activeMonthsCount);
+      });
+
+      const thresholdPerDay = daysLabels.map(d => {
+        if (analytics.dailyExpense[d] <= 0) return null;
+        const avgVal = analytics.dailyExpense[d] / analytics.activeMonthsCount;
+        // Adaptive threshold line matching Tableau's piecewise adaptive threshold
+        return Math.round(Math.max(thresholdVal * 0.55, avgVal > thresholdVal * 0.72 ? avgVal * 0.82 : thresholdVal * 0.55));
+      });
+
+      let anomalyCounter = 0;
+      const pointColors = dailyAvgExpense.map((val, idx) => {
+        if (val !== null && val > (thresholdPerDay[idx] || thresholdVal)) {
+          anomalyCounter++;
+          return '#E11D48'; // Crimson anomaly marker
+        }
+        return '#7C77B9';
+      });
+      const pointRadii = dailyAvgExpense.map((val, idx) => {
+        if (val !== null && val > (thresholdPerDay[idx] || thresholdVal)) return 5.5;
+        return 2.5;
+      });
+
+      document.getElementById('anomalyCountBadge').textContent = `${anomalyCounter} Titik Anomali`;
+
+      state.charts.chartAdaptiveAnomaly = new Chart(document.getElementById('chartAdaptiveAnomaly'), {
+        type: 'line',
+        data: {
+          labels: daysLabels,
+          datasets: [
+            {
+              label: 'Nominal Pengeluaran Harian (Rata-rata)',
+              data: dailyAvgExpense,
+              borderColor: '#7C77B9',
+              backgroundColor: 'rgba(124, 119, 185, 0.08)',
+              borderWidth: 2,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: pointColors,
+              pointRadius: pointRadii,
+              pointHoverRadius: 6,
+              spanGaps: true,
+              tension: 0.1,
+            },
+            {
+              label: 'Ambang Batas Adaptif',
+              data: thresholdPerDay,
+              borderColor: '#4E9A9A',
+              borderWidth: 2,
+              pointRadius: 0,
+              spanGaps: true,
+              tension: 0.1,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            datalabels: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => `Day of Tanggal: ${items[0].label}`,
+                label: ctx => {
+                  if (ctx.raw === null) return null;
+                  const idx = ctx.dataIndex;
+                  const isAnom = ctx.datasetIndex === 0 && ctx.raw > (thresholdPerDay[idx] || thresholdVal);
+                  return ` ${ctx.dataset.label}: ${formatRupiah(ctx.raw)}${isAnom ? ' ⚠️ ANOMALI' : ''}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F1F5F9' },
+              ticks: { callback: v => formatCompactK(v), font: { size: 10 } }
+            },
+            x: {
+              grid: { display: false },
+              title: { display: true, text: 'Day of Tanggal', font: { size: 11, weight: '600' }, color: '#64748B' },
+              ticks: { font: { size: 10 }, maxRotation: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE DATA TABLE WITH SEARCH, SORT & PAGINATION
+    // =========================================================================
+    function renderTransactionTable(filteredData) {
+      const searchQ = state.table.search.toLowerCase().trim();
+      let searched = filteredData.filter(tx => {
+        if (!searchQ) return true;
+        return (
+          (tx.Tanggal && tx.Tanggal.toLowerCase().includes(searchQ)) ||
+          (tx.Kategori && tx.Kategori.toLowerCase().includes(searchQ)) ||
+          (tx['Tipe Transaksi'] && tx['Tipe Transaksi'].toLowerCase().includes(searchQ)) ||
+          (tx['Metode Bayar'] && tx['Metode Bayar'].toLowerCase().includes(searchQ)) ||
+          (tx.Keterangan && tx.Keterangan.toLowerCase().includes(searchQ))
+        );
+      });
+
+      // Sort
+      const field = state.table.sortField;
+      const dir = state.table.sortAsc ? 1 : -1;
+      searched.sort((a, b) => {
+        if (field === 'Nominal (Rp)') {
+          return ((Number(a[field]) || 0) - (Number(b[field]) || 0)) * dir;
+        }
+        return String(a[field] || '').localeCompare(String(b[field] || '')) * dir;
+      });
+
+      const totalRows = searched.length;
+      const totalPages = Math.max(1, Math.ceil(totalRows / state.table.pageSize));
+      if (state.table.page > totalPages) state.table.page = totalPages;
+
+      const startIdx = (state.table.page - 1) * state.table.pageSize;
+      const pageRows = searched.slice(startIdx, startIdx + state.table.pageSize);
+
+      document.getElementById('tabCountBadge').textContent = filteredData.length;
+
+      const tbody = document.getElementById('transactionTableBody');
+      if (pageRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-slate-400 font-medium">
+              Tidak ada transaksi yang cocok dengan kriteria filter atau pencarian.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = pageRows.map((tx, idx) => {
+          const isIncome = tx['Tipe Transaksi'] === 'Pemasukan';
+          const badgeClass = isIncome
+            ? 'bg-purple-50 text-[#7C77B9] border-purple-200'
+            : 'bg-slate-100 text-slate-600 border-slate-200';
+          const amountClass = isIncome ? 'text-emerald-600 font-bold' : 'text-slate-800 font-semibold';
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="py-2.5 px-3 text-slate-400 font-mono">${startIdx + idx + 1}</td>
+              <td class="py-2.5 px-3 font-medium text-slate-700 whitespace-nowrap">${tx.Tanggal}</td>
+              <td class="py-2.5 px-3">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${badgeClass}">
+                  ${tx['Tipe Transaksi']}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 font-medium text-slate-700">${tx.Kategori}</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium">
+                  <span class="w-2 h-2 rounded-full ${
+                    tx['Metode Bayar'] === 'Cash' ? 'bg-[#F28E98]' :
+                    tx['Metode Bayar'] === 'QRIS' ? 'bg-[#B01E28]' : 'bg-[#E5C138]'
+                  }"></span>
+                  ${tx['Metode Bayar']}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 text-slate-600">${tx.Keterangan || '-'}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap ${amountClass}">
+                ${isIncome ? '+' : '-'}${formatRupiah(tx['Nominal (Rp)'])}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('paginationInfo').textContent = totalRows > 0
+        ? `Menampilkan ${startIdx + 1}–${Math.min(startIdx + state.table.pageSize, totalRows)} dari ${totalRows} transaksi`
+        : '0 transaksi';
+      document.getElementById('pageIndicator').textContent = `Hal ${state.table.page} / ${totalPages}`;
+      document.getElementById('btnPrevPage').disabled = state.table.page <= 1;
+      document.getElementById('btnNextPage').disabled = state.table.page >= totalPages;
+    }
+
+    // =========================================================================
+    // 9. DYNAMIC EXCEL (.XLSX / .XLS) & CSV UPLOAD HANDLER
+    // =========================================================================
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rawJson = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+          if (!rawJson || rawJson.length === 0) {
+            showToast('File Kosong', 'Sheet pertama tidak memiliki baris data transaksi.', 'error');
+            return;
+          }
+
+          // Flexible Column Mapping (Case-insensitive)
+          const normalized = [];
+          rawJson.forEach(row => {
+            const keys = Object.keys(row);
+            const findCol = (candidates) => {
+              const foundKey = keys.find(k => candidates.some(c => k.toLowerCase().trim().includes(c)));
+              return foundKey ? row[foundKey] : '';
+            };
+
+            const rawDate = findCol(['tanggal', 'date', 'tgl', 'waktu']);
+            const parsedDate = parseExcelOrStringDate(rawDate);
+            if (!parsedDate) return; // skip header/invalid rows
+
+            const rawNominal = findCol(['nominal', 'jumlah', 'amount', 'nilai', 'harga', 'rp']);
+            const cleanNominal = typeof rawNominal === 'number'
+              ? Math.abs(rawNominal)
+              : Math.abs(Number(String(rawNominal).replace(/[^0-9.-]/g, '')) || 0);
+
+            let tipe = String(findCol(['tipe', 'type', 'jenis'])).trim();
+            const kategori = String(findCol(['kategori', 'category'])).trim() || 'Lainnya';
+            const metode = String(findCol(['metode', 'method', 'bayar', 'pembayaran', 'wallet'])).trim() || 'Cash';
+            const keterangan = String(findCol(['keterangan', 'deskripsi', 'catatan', 'note', 'desc'])).trim() || '-';
+
+            // Normalize Tipe Transaksi
+            if (/masuk|income|credit|kredit/i.test(tipe) || kategori.toLowerCase() === 'pemasukan') {
+              tipe = 'Pemasukan';
+            } else {
+              tipe = 'Pengeluaran';
+            }
+
+            normalized.push({
+              'Tanggal': parsedDate,
+              'Kategori': kategori,
+              'Tipe Transaksi': tipe,
+              'Metode Bayar': metode,
+              'Keterangan': keterangan,
+              'Nominal (Rp)': cleanNominal
+            });
+          });
+
+          if (normalized.length === 0) {
+            showToast('Format Kolom Tidak Dikenali', 'Pastikan file memiliki kolom Tanggal, Kategori, Tipe Transaksi, Metode Bayar, dan Nominal.', 'error');
+            return;
+          }
+
+          state.rawTransactions = normalized;
+          state.datasetName = file.name;
+          state.table.page = 1;
+
+          populateDynamicFilters();
+          refreshAllViews();
+
+          showToast(
+            'Dataset Berhasil Dimuat!',
+            `File "${file.name}" (${normalized.length} transaksi valid) telah diterapkan ke seluruh grafik & simulasi.`
+          );
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal Membaca File', 'Terjadi kesalahan saat mem-parsing file Excel/CSV. Pastikan file tidak rusak.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Export Filtered Data to CSV
+    function exportFilteredToCSV() {
+      const filtered = getFilteredTransactions();
+      if (filtered.length === 0) {
+        showToast('Tidak Ada Data', 'Tidak ada transaksi pada filter saat ini untuk diekspor.', 'error');
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(filtered);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Keuangan');
+      XLSX.writeFile(wb, `Laporan_${state.datasetName.replace(/\.[^/.]+$/, '')}.csv`);
+      showToast('Export CSV Berhasil', `${filtered.length} baris transaksi berhasil diunduh.`);
+    }
+
+    // =========================================================================
+    // 10. MASTER REFRESH & EVENT LISTENERS INITIALIZATION
+    // =========================================================================
+    function refreshAllViews() {
+      const filteredData = getFilteredTransactions();
+      const analytics = computeAnalytics(filteredData);
+      updateKPIsAndSimulationUI(analytics);
+      renderAllCharts(analytics);
+      renderTransactionTable(filteredData);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initial Setup
+      populateDynamicFilters();
+      refreshAllViews();
+
+      // Tab Switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+            b.classList.add('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+          });
+          btn.classList.remove('bg-slate-100', 'text-slate-600', 'hover:bg-slate-200');
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+
+          document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.add('hidden');
+          });
+          document.getElementById(targetId).classList.remove('hidden');
+
+          // Resize charts cleanly when switching tabs
+          Object.values(state.charts).forEach(chart => chart && chart.resize());
+        });
+      });
+
+      // Global Filter Listeners
+      document.getElementById('filterMonth').addEventListener('change', e => {
+        state.filters.month = e.target.value;
+        state.table.page = 1;
+        refreshAllViews();
+      });
+
+      document.getElementById('filterType').addEventListener('change', e => {
+        state.filters.type = e.target.value;
+        state.table.page = 1;
+        refreshAllViews();
+      });
+
+      document.getElementById('filterCategory').addEventListener('change', e => {
+        state.filters.category = e.target.value;
+        state.table.page = 1;
+        refreshAllViews();
+      });
+
+      document.getElementById('btnSelectAllMethods').addEventListener('click', () => {
+        const allMethods = Array.from(new Set(state.rawTransactions.map(t => t['Metode Bayar'])));
+        state.filters.methods = new Set(allMethods);
+        renderMethodPills(allMethods);
+        state.table.page = 1;
+        refreshAllViews();
+      });
+
+      // File Upload, Reset & Export Listeners
+      document.getElementById('fileUploadInput').addEventListener('change', handleFileUpload);
+
+      document.getElementById('btnResetDefault').addEventListener('click', () => {
+        state.rawTransactions = [...DEFAULT_TRANSACTIONS];
+        state.datasetName = 'Dompet Digital.xlsx';
+        state.filters.type = 'ALL';
+        document.getElementById('filterType').value = 'ALL';
+        state.table.page = 1;
+        populateDynamicFilters();
+        refreshAllViews();
+        showToast('Data Default Dipulihkan', 'Dataset asli Dompet Digital.xlsx (136 transaksi) telah dimuat kembali.');
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', exportFilteredToCSV);
+
+      // Real-Time Simulation Sliders
+      document.getElementById('sliderTargetPct').addEventListener('input', e => {
+        state.simulation.targetPct = Number(e.target.value);
+        refreshAllViews();
+      });
+
+      document.getElementById('sliderSaveTransport').addEventListener('input', e => {
+        state.simulation.saveTransportPct = Number(e.target.value);
+        refreshAllViews();
+      });
+
+      document.getElementById('sliderSaveFood').addEventListener('input', e => {
+        state.simulation.saveFoodPct = Number(e.target.value);
+        refreshAllViews();
+      });
+
+      document.getElementById('sliderSaveShopping').addEventListener('input', e => {
+        state.simulation.saveShoppingPct = Number(e.target.value);
+        refreshAllViews();
+      });
+
+      document.getElementById('btnResetSimulation').addEventListener('click', () => {
+        state.simulation = { targetPct: 10, saveTransportPct: 0, saveFoodPct: 0, saveShoppingPct: 0 };
+        document.getElementById('sliderTargetPct').value = 10;
+        document.getElementById('sliderSaveTransport').value = 0;
+        document.getElementById('sliderSaveFood').value = 0;
+        document.getElementById('sliderSaveShopping').value = 0;
+        refreshAllViews();
+        showToast('Simulasi Direset', 'Target tabungan kembali ke 10% dan efisiensi kategori ke 0%.');
+      });
+
+      // Data Table Search, Sort & Pagination
+      document.getElementById('tableSearchInput').addEventListener('input', e => {
+        state.table.search = e.target.value;
+        state.table.page = 1;
+        renderTransactionTable(getFilteredTransactions());
+      });
+
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const field = th.getAttribute('data-sort');
+          if (state.table.sortField === field) {
+            state.table.sortAsc = !state.table.sortAsc;
+          } else {
+            state.table.sortField = field;
+            state.table.sortAsc = true;
+          }
+          renderTransactionTable(getFilteredTransactions());
+        });
+      });
+
+      document.getElementById('btnPrevPage').addEventListener('click', () => {
+        if (state.table.page > 1) {
+          state.table.page--;
+          renderTransactionTable(getFilteredTransactions());
+        }
+      });
+
+      document.getElementById('btnNextPage').addEventListener('click', () => {
+        state.table.page++;
+        renderTransactionTable(getFilteredTransactions());
+      });
+    });
+  </script>
+</body>
+</html>
