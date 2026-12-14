@@ -79,6 +79,16 @@
       box-shadow: 0 2px 8px rgba(219, 39, 119, 0.05), 0 1px 2px rgba(244, 63, 94, 0.03);
     }
 
+    .insight-note {
+      background: #fdf2f8;
+      border-left: 3px solid #ec4899;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #6b2146;
+    }
+
     .tab-btn {
       transition: all 0.2s ease;
     }
@@ -238,7 +248,7 @@
               <span class="font-semibold text-slate-700">Target Tabungan</span>
               <span id="simTargetPctLabel" class="rounded-md bg-pink-100 px-2 py-0.5 font-bold text-pink-700">10%</span>
             </div>
-            <input id="simTargetSlider" type="range" min="5" max="50" step="1" value="10" oninput="onSimulationChange()" class="w-full" />
+            <input id="simTargetSlider" type="range" min="5" max="50" step="1" value="10" oninput="onTopSimulationChange()" class="w-full" />
             <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
               <span>Nominal: <strong id="simTargetValMini" class="text-slate-800">Rp236.900</strong></span>
               <span id="simTargetStatusMini" class="text-emerald-600 font-semibold">Tercapai</span>
@@ -248,10 +258,10 @@
           <!-- Slider 2: % Pemangkasan Pengeluaran Simulasi -->
           <div class="rounded-xl border border-pink-200/80 bg-white p-3">
             <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="font-semibold text-slate-700">Pangkas Pengeluaran</span>
+              <span class="font-semibold text-slate-700">Pangkas Belanja</span>
               <span id="simCutPctLabel" class="rounded-md bg-teal-100 px-2 py-0.5 font-bold text-teal-700">0%</span>
             </div>
-            <input id="simCutSlider" type="range" min="0" max="40" step="5" value="0" oninput="onSimulationChange()" class="w-full slider-teal" />
+            <input id="simCutSlider" type="range" min="0" max="40" step="1" value="0" oninput="onTopSimulationChange()" class="w-full slider-teal" />
             <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
               <span>Hemat Total: <strong id="simCutTotalSavedMini" class="text-teal-700">Rp0</strong></span>
               <span>+<strong id="simCutMonthlySavedMini" class="text-teal-700">Rp0</strong>/bln</span>
@@ -262,18 +272,18 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 1: DASHBOARD 1 — RINGKASAN KEUANGAN (8 KOMPONEN LENGKAP)          -->
+    <!-- TAB 1: DASHBOARD 1 — RINGKASAN KEUANGAN (8 KOMPONEN + PENJELASAN)     -->
     <!-- ===================================================================== -->
     <section id="tab1" class="space-y-5">
-      <!-- 1. KPI CARDS (4 Kartu Metrik Utama) -->
+      <!-- 1. KPI CARDS (4 Kartu Metrik Utama dengan Penjelasan Singkat) -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <!-- KPI 1: Total Pemasukan / Debit -->
-        <div class="card-panel p-5">
+        <div class="card-panel p-5 flex flex-col justify-between">
           <div class="flex items-start justify-between">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-pink-400">1. KPI • Total Pemasukan (Debit)</p>
-              <h3 id="kpiTotalDebit" class="mt-2 text-2xl font-extrabold text-pink-600">Rp2.369.000</h3>
-              <p id="kpiDebitSub" class="mt-1 text-xs text-slate-500">20 transaksi masuk terfilter</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-pink-500">1. KPI • Total Debit (Pemasukan)</p>
+              <h3 id="kpiTotalDebit" class="mt-1.5 text-2xl font-extrabold text-pink-600">Rp2.369.000</h3>
+              <p id="kpiDebitSub" class="mt-0.5 text-xs text-slate-500">20 transaksi masuk terfilter</p>
             </div>
             <div class="rounded-xl bg-pink-50 p-2.5 text-pink-600">
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -281,15 +291,18 @@
               </svg>
             </div>
           </div>
+          <p id="kpiDebitExplain" class="mt-3 text-[11px] text-slate-600 bg-pink-50/70 rounded-lg px-2.5 py-1.5 border border-pink-100">
+            Rata-rata pemasukan Rp789.667/bulan dari 3 bulan aktif.
+          </p>
         </div>
 
         <!-- KPI 2: Total Pengeluaran / Kredit -->
-        <div class="card-panel p-5">
+        <div class="card-panel p-5 flex flex-col justify-between">
           <div class="flex items-start justify-between">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-pink-400">KPI • Total Pengeluaran (Kredit)</p>
-              <h3 id="kpiTotalCredit" class="mt-2 text-2xl font-extrabold text-rose-600">Rp1.988.000</h3>
-              <p id="kpiCreditSub" class="mt-1 text-xs text-slate-500">116 transaksi keluar terfilter</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-rose-500">KPI • Total Kredit (Pengeluaran)</p>
+              <h3 id="kpiTotalCredit" class="mt-1.5 text-2xl font-extrabold text-rose-600">Rp1.988.000</h3>
+              <p id="kpiCreditSub" class="mt-0.5 text-xs text-slate-500">116 transaksi keluar terfilter</p>
             </div>
             <div class="rounded-xl bg-rose-50 p-2.5 text-rose-600">
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -297,15 +310,18 @@
               </svg>
             </div>
           </div>
+          <p id="kpiCreditExplain" class="mt-3 text-[11px] text-slate-600 bg-rose-50/60 rounded-lg px-2.5 py-1.5 border border-rose-100">
+            Menyerap 83,9% dari total pemasukan periode berjalan.
+          </p>
         </div>
 
         <!-- KPI 3: Sisa Saldo -->
-        <div class="card-panel p-5">
+        <div class="card-panel p-5 flex flex-col justify-between">
           <div class="flex items-start justify-between">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-pink-400">KPI • Sisa Saldo Bersih</p>
-              <h3 id="kpiNetBalance" class="mt-2 text-2xl font-extrabold text-emerald-600">Rp381.000</h3>
-              <p id="kpiBalanceSub" class="mt-1 text-xs text-slate-500">Debit − Kredit periode aktif</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">KPI • Sisa Saldo Bersih</p>
+              <h3 id="kpiNetBalance" class="mt-1.5 text-2xl font-extrabold text-emerald-600">Rp381.000</h3>
+              <p id="kpiBalanceSub" class="mt-0.5 text-xs text-slate-500">Debit − Kredit periode aktif</p>
             </div>
             <div id="kpiBalanceIconBox" class="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -313,15 +329,18 @@
               </svg>
             </div>
           </div>
+          <p id="kpiBalanceExplain" class="mt-3 text-[11px] text-slate-600 bg-emerald-50/60 rounded-lg px-2.5 py-1.5 border border-emerald-100">
+            Arus kas surplus positif sebesar Rp127.000/bulan.
+          </p>
         </div>
 
         <!-- KPI 4: Rasio Tabungan Aktual -->
-        <div class="card-panel p-5">
+        <div class="card-panel p-5 flex flex-col justify-between">
           <div class="flex items-start justify-between">
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-wider text-pink-400">KPI • Rasio Tabungan Aktual</p>
-              <h3 id="kpiSavingsRatio" class="mt-2 text-2xl font-extrabold text-teal-600">16,08%</h3>
-              <p id="kpiRatioSub" class="mt-1 text-xs text-slate-500">Sisa Saldo / Total Pemasukan</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-teal-600">KPI • Rasio Tabungan Aktual</p>
+              <h3 id="kpiSavingsRatio" class="mt-1.5 text-2xl font-extrabold text-teal-600">16,08%</h3>
+              <p id="kpiRatioSub" class="mt-0.5 text-xs text-slate-500">Sisa Saldo / Total Pemasukan</p>
             </div>
             <div class="rounded-xl bg-teal-50 p-2.5 text-teal-600">
               <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -329,332 +348,529 @@
               </svg>
             </div>
           </div>
+          <p id="kpiRatioExplain" class="mt-3 text-[11px] text-slate-600 bg-teal-50/60 rounded-lg px-2.5 py-1.5 border border-teal-100">
+            Melampaui target tabungan 10% dengan selisih +6,08%.
+          </p>
         </div>
       </div>
 
-      <!-- BARIS 2: 2. Rincian Sisa Saldo | 3. Target Tabungan | 7. Pembayaran -->
+      <!-- BARIS 2 (Mengikuti Referensi Gambar Kiri): 2. Rincian Sisa Saldo | 3. Target Tabungan | 4. Tren Transaksi -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <!-- 2. Rincian Sisa Saldo (4 kolom) -->
         <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-bold text-slate-800">2. Rincian Sisa Saldo</h3>
-              <span class="rounded-md bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">Per Metode</span>
+              <span class="rounded-md bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">Metode + Grand Total</span>
             </div>
-            <p class="text-[11px] text-slate-400 mb-3">Selisih Debit − Kredit pada masing-masing saluran pembayaran</p>
+            <p class="text-[11px] text-slate-400 mb-3">Selisih Debit − Kredit pada Cash, QRIS, Transfer &amp; Grand Total</p>
             <div class="relative h-48 w-full">
               <canvas id="chartBalanceByMethod"></canvas>
             </div>
           </div>
-          <div id="methodBalanceList" class="mt-3 grid grid-cols-3 gap-2 border-t border-pink-100 pt-3 text-center text-xs">
-            <!-- Diisi otomatis oleh JS -->
+          <div class="mt-3 space-y-2">
+            <div id="methodBalanceList" class="grid grid-cols-3 gap-2 border-t border-pink-100 pt-2.5 text-center text-xs">
+              <!-- Diisi otomatis oleh JS -->
+            </div>
+            <div id="explainBalanceMethod" class="insight-note">
+              Saldo terbesar tersimpan pada metode Cash (Rp539.000), sedangkan QRIS mengalami defisit -Rp208.000 karena hanya digunakan untuk transaksi keluar.
+            </div>
           </div>
         </div>
 
-        <!-- 3. Target Tabungan (4 kolom) -->
+        <!-- 3. Target Tabungan per Bulan vs Garis Putus-Putus Target (4 kolom) -->
         <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-bold text-slate-800">3. Target Tabungan</h3>
               <span id="targetStatusBadge" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">TERCAPAI</span>
             </div>
-            <p class="text-[11px] text-slate-400 mb-3">Perbandingan Target Tabungan (<span id="targetPctDisplay">10%</span>) vs Sisa Saldo Aktual</p>
+            <p class="text-[11px] text-slate-400 mb-3">Tabungan per Bulan &amp; Grand Total vs Garis Target (<span id="targetPctDisplay">10%</span>)</p>
 
-            <div class="relative h-44 w-full">
+            <div class="relative h-48 w-full">
               <canvas id="chartTargetSavings"></canvas>
             </div>
           </div>
 
-          <div class="mt-3 rounded-xl bg-pink-50/50 p-3 border border-pink-100 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-500">Target Tabungan (<span id="targetPctText2">10%</span>):</span>
-              <strong id="targetNominalText" class="text-pink-700 font-bold">Rp236.900</strong>
+          <div class="mt-3 space-y-2">
+            <div class="rounded-xl bg-pink-50/50 p-2.5 border border-pink-100 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500">Target (<span id="targetPctText2">10%</span>): <strong id="targetNominalText" class="text-pink-700">Rp236.900</strong></span>
+                <span class="text-slate-500">Aktual: <strong id="actualPlusSimText" class="text-emerald-700">Rp381.000</strong></span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-pink-100 overflow-hidden">
+                <div id="targetProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-medium">
+                <span id="targetVarianceText" class="text-emerald-700">Surplus +Rp144.100</span>
+                <span id="targetAchievementPct" class="text-slate-600">160,8% dari target</span>
+              </div>
             </div>
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-500">Sisa Saldo + Simulasi Hemat:</span>
-              <strong id="actualPlusSimText" class="text-emerald-700 font-bold">Rp381.000</strong>
-            </div>
-            <div class="h-2.5 w-full rounded-full bg-pink-100 overflow-hidden">
-              <div id="targetProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
-            </div>
-            <div class="flex justify-between text-[11px] font-medium">
-              <span id="targetVarianceText" class="text-emerald-700">Surplus +Rp144.100</span>
-              <span id="targetAchievementPct" class="text-slate-600">160,8% dari target</span>
+            <div id="explainTargetSavings" class="insight-note">
+              Total tabungan Rp381.000 melampaui garis target Rp236.900 dengan pencapaian tertinggi pada September (Rp177.000) dan November (Rp140.000).
             </div>
           </div>
         </div>
 
-        <!-- 7. Pembayaran / Distribusi Metode Bayar (4 kolom) -->
+        <!-- 4. Tren Transaksi Harian Day 1–31 (4 kolom) -->
         <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
-              <h3 class="text-sm font-bold text-slate-800">7. Pembayaran (Metode Bayar)</h3>
-              <span class="rounded-md bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">Volume &amp; Frekuensi</span>
+              <h3 class="text-sm font-bold text-slate-800">4. Tren Transaksi (Day 1–31)</h3>
+              <div class="flex items-center gap-2 text-[10px]">
+                <span class="inline-flex items-center gap-1 font-semibold text-pink-700"><span class="h-2 w-2 rounded-full bg-pink-600"></span>Debit</span>
+                <span class="inline-flex items-center gap-1 font-semibold text-rose-600"><span class="h-2 w-2 rounded-full bg-rose-400"></span>Kredit</span>
+              </div>
             </div>
-            <p class="text-[11px] text-slate-400 mb-3">Proporsi total nominal dan jumlah transaksi per metode bayar</p>
+            <p class="text-[11px] text-slate-400 mb-3">Pergerakan harian Debit vs Kredit sepanjang tanggal bulan</p>
             <div class="relative h-48 w-full">
-              <canvas id="chartPaymentShare"></canvas>
+              <canvas id="chartDailyTrend"></canvas>
             </div>
           </div>
-          <div id="paymentBreakdownList" class="mt-3 space-y-1.5 border-t border-pink-100 pt-2.5 text-xs">
-            <!-- Diisi otomatis oleh JS -->
+
+          <div class="mt-3 space-y-2">
+            <div id="dailyPeakBadges" class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-lg bg-pink-50/70 px-2.5 py-1.5 border border-pink-100">
+                <span class="text-slate-500 block">Puncak Debit:</span>
+                <strong id="peakDebitLabel" class="text-pink-700">Tgl 5 (Rp350.000)</strong>
+              </div>
+              <div class="rounded-lg bg-rose-50/70 px-2.5 py-1.5 border border-rose-100">
+                <span class="text-slate-500 block">Puncak Kredit:</span>
+                <strong id="peakCreditLabel" class="text-rose-700">Tgl 21 (Rp158.000)</strong>
+              </div>
+            </div>
+            <div id="explainDailyTrend" class="insight-note">
+              Pemasukan memuncak pada tanggal 5 (Rp350.000), sementara pengeluaran harian tertinggi terjadi pada tanggal 21 (Rp158.000).
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- BARIS 3: 4. Tren Transaksi (Full Width / 12 kolom) -->
-      <div class="card-panel p-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-800">4. Tren Transaksi Harian (Day of Tanggal 1–31)</h3>
-            <p class="text-[11px] text-slate-400">Perbandingan pergerakan arus Debit (Pemasukan) vs Kredit (Pengeluaran) sepanjang tanggal kalender</p>
-          </div>
-          <div class="flex items-center gap-4 text-xs">
-            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-              <span class="h-2.5 w-2.5 rounded-full bg-pink-600"></span> Pemasukan (Debit)
-            </span>
-            <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
-              <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span> Pengeluaran (Kredit)
-            </span>
-          </div>
-        </div>
-        <div class="relative h-64 w-full">
-          <canvas id="chartDailyTrend"></canvas>
-        </div>
-      </div>
-
-      <!-- BARIS 4: 5. Pengeluaran per Kategori | 6. Pendapatan per Kategori | 8. Alokasi Anggaran -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <!-- 5. Pengeluaran per Kategori (4 kolom) -->
-        <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
+      <!-- BARIS 3 (Mengikuti Referensi Gambar Kiri): 5. Pengeluaran per Kategori | 6. Pendapatan per Kategori | 7. Pembayaran | 8. Alokasi Anggaran -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+        <!-- 5. Pengeluaran per Kategori (3 kolom) -->
+        <div class="card-panel p-4 xl:col-span-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-bold text-slate-800">5. Pengeluaran per Kategori</h3>
               <span class="rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">Kredit</span>
             </div>
-            <p class="text-[11px] text-slate-400 mb-3">Distribusi pengeluaran berdasarkan pos kebutuhan</p>
-            <div class="relative h-56 w-full">
+            <p class="text-[11px] text-slate-400 mb-3">Distribusi belanja per pos kebutuhan</p>
+            <div class="relative h-48 w-full">
               <canvas id="chartExpenseByCategory"></canvas>
             </div>
           </div>
-          <div id="expenseCatSummary" class="mt-2 border-t border-pink-100 pt-2.5 text-[11px] text-slate-500 flex justify-between">
-            <span>Pos Terbesar:</span>
-            <strong id="topExpenseCatText" class="text-slate-800">Transportasi (65,7%)</strong>
+          <div class="mt-3 space-y-2">
+            <div class="border-t border-pink-100 pt-2 text-[11px] text-slate-500 flex justify-between">
+              <span>Pos Terbesar:</span>
+              <strong id="topExpenseCatText" class="text-slate-800">Transportasi (65,7%)</strong>
+            </div>
+            <div id="explainExpenseCat" class="insight-note">
+              Transportasi mendominasi pengeluaran sebesar Rp1.307.000 (65,7%), diikuti Makanan &amp; Minuman (26,0%).
+            </div>
           </div>
         </div>
 
-        <!-- 6. Pendapatan per Kategori (4 kolom) -->
-        <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
+        <!-- 6. Pendapatan per Kategori (3 kolom) -->
+        <div class="card-panel p-4 xl:col-span-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-bold text-slate-800">6. Pendapatan per Kategori</h3>
               <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Debit</span>
             </div>
-            <p class="text-[11px] text-slate-400 mb-3">Sumber pemasukan berdasarkan kategori transaksi</p>
-            <div class="relative h-56 w-full">
+            <p class="text-[11px] text-slate-400 mb-3">Sumber dana masuk per kategori</p>
+            <div class="relative h-48 w-full">
               <canvas id="chartIncomeByCategory"></canvas>
             </div>
           </div>
-          <div id="incomeCatSummary" class="mt-2 border-t border-pink-100 pt-2.5 text-[11px] text-slate-500 flex justify-between">
-            <span>Sumber Utama:</span>
-            <strong id="topIncomeCatText" class="text-slate-800">Pemasukan (100%)</strong>
+          <div class="mt-3 space-y-2">
+            <div class="border-t border-pink-100 pt-2 text-[11px] text-slate-500 flex justify-between">
+              <span>Sumber Utama:</span>
+              <strong id="topIncomeCatText" class="text-slate-800">Pemasukan (100%)</strong>
+            </div>
+            <div id="explainIncomeCat" class="insight-note">
+              Seluruh pemasukan berasal dari pos Pemasukan sebesar Rp2.369.000 (100,0% dari total debit).
+            </div>
           </div>
         </div>
 
-        <!-- 8. Alokasi Anggaran (4 kolom) -->
-        <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
+        <!-- 7. Pembayaran / Distribusi Metode Bayar (3 kolom) -->
+        <div class="card-panel p-4 xl:col-span-3 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-sm font-bold text-slate-800">7. Pembayaran</h3>
+              <span class="rounded-md bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">Proporsi</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-3">Distribusi metode bayar &amp; persentase</p>
+            <div class="relative h-40 w-full">
+              <canvas id="chartPaymentShare"></canvas>
+            </div>
+          </div>
+          <div class="mt-2 space-y-2">
+            <div id="paymentBreakdownList" class="space-y-1 border-t border-pink-100 pt-2 text-xs">
+              <!-- Diisi otomatis oleh JS -->
+            </div>
+            <div id="explainPaymentMethod" class="insight-note">
+              Cash mendominasi 94,1% volume transaksi (125x), sedangkan QRIS mencakup 4,8% dan Transfer 1,1%.
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Alokasi Anggaran (3 kolom) -->
+        <div class="card-panel p-4 xl:col-span-3 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <h3 class="text-sm font-bold text-slate-800">8. Alokasi Anggaran</h3>
-              <span class="rounded-md bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">Realisasi vs Pagu</span>
+              <span class="rounded-md bg-pink-50 px-2 py-0.5 text-[11px] font-semibold text-pink-700">Kelompok Dana</span>
             </div>
-            <p class="text-[11px] text-slate-400 mb-3">Proporsi penggunaan dana: Kebutuhan Pokok, Gaya Hidup, &amp; Tabungan</p>
-            <div class="relative h-44 w-full">
+            <p class="text-[11px] text-slate-400 mb-3">Kebutuhan Pokok, Belanja &amp; Tabungan</p>
+            <div class="relative h-36 w-full">
               <canvas id="chartBudgetAllocation"></canvas>
             </div>
           </div>
 
-          <div id="budgetAllocationBars" class="mt-3 space-y-2 border-t border-pink-100 pt-2.5 text-xs">
-            <!-- Diisi otomatis oleh JS -->
+          <div class="mt-2 space-y-2">
+            <div id="budgetAllocationBars" class="space-y-1.5 border-t border-pink-100 pt-2 text-xs">
+              <!-- Diisi otomatis oleh JS -->
+            </div>
+            <div id="explainBudgetAlloc" class="insight-note">
+              Alokasi kebutuhan pokok (Transport &amp; Makan) sebesar 77,0%, menyisakan ruang tabungan efektif 16,1%.
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- TAB 2: DASHBOARD 2 — PREDIKSI (HISTORICAL AVG VS WMA)                 -->
+    <!-- TAB 2: DASHBOARD 2 — PREDIKSI (SESUAI REFERENSI GAMBAR KANAN)          -->
     <!-- ===================================================================== -->
     <section id="tab2" class="hidden space-y-5">
-      <!-- BLOK 1 & BLOK 2: PREDIKSI DEBIT & PREDIKSI KREDIT (Historical Avg vs WMA) -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <!-- 1. Prediksi Debit (Pemasukan) -->
-        <div class="card-panel p-5 flex flex-col justify-between">
+
+      <!-- BAGIAN 1: EVALUASI DEBIT | EVALUASI KREDIT | METODE PALING RELEVAN -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Evaluasi Debit (4 kolom) -->
+        <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-start justify-between gap-2 mb-2">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-pink-600">1. Prediksi Debit (Pemasukan)</span>
-                <h3 class="text-base font-bold text-slate-800">Historical Avg vs Weighted Moving Average</h3>
+                <h3 class="text-sm font-bold text-slate-800">1. Evaluasi Debit</h3>
+                <p id="evalDebitSubtitle" class="text-xs font-semibold text-pink-600">Debit Mendekati Weighted Moving Average</p>
               </div>
-              <span id="debitDiffBadge" class="rounded-lg bg-pink-50 px-2.5 py-1 text-xs font-bold text-pink-700 border border-pink-200/70">Selisih: -Rp36.500</span>
-            </div>
-
-            <!-- Kartu Angka Berdampingan -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-              <div class="rounded-xl border border-pink-100 bg-pink-50/60 p-3.5">
-                <p class="text-[11px] font-semibold text-pink-700">Historical Average</p>
-                <p id="predDebitHistVal" class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900">Rp789.667</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">Rata-rata merata per bulan</p>
-              </div>
-              <div class="rounded-xl border border-fuchsia-200 bg-fuchsia-50/70 p-3.5">
-                <p class="text-[11px] font-semibold text-fuchsia-700">Weighted Moving Avg (WMA)</p>
-                <p id="predDebitWmaVal" class="mt-1 text-xl sm:text-2xl font-extrabold text-fuchsia-800">Rp753.167</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">Bobot kronologis (1, 2, 3)</p>
+              <div class="rounded-lg border border-pink-200 bg-pink-50/70 px-2.5 py-1 text-right">
+                <span class="block text-[10px] text-slate-500">Aktual Bulan Terakhir</span>
+                <strong id="evalDebitActualVal" class="text-xs font-extrabold text-slate-900">Rp640.000</strong>
               </div>
             </div>
 
-            <!-- Grouped Bar Chart Debit -->
-            <div class="relative h-60 w-full">
-              <canvas id="chartPredDebitCompare"></canvas>
+            <div class="relative h-48 w-full mt-2">
+              <canvas id="chartEvalDebit"></canvas>
+            </div>
+          </div>
+
+          <div class="mt-3 space-y-1.5 border-t border-pink-100 pt-2.5 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>HA: <strong id="evalDebitHaText" class="text-slate-800">Rp789.667</strong></span>
+              <span>WMA: <strong id="evalDebitWmaText" class="text-fuchsia-700">Rp753.167</strong></span>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-500">Selisih Terkecil: <strong id="evalDebitDiffText" class="text-slate-800">Rp113.167</strong></span>
+              <span class="font-bold text-emerald-700">Akurasi: <span id="evalDebitAccText">82,3%</span></span>
             </div>
           </div>
         </div>
 
-        <!-- 2. Prediksi Kredit (Pengeluaran) -->
-        <div class="card-panel p-5 flex flex-col justify-between">
+        <!-- Evaluasi Kredit (4 kolom) -->
+        <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-start justify-between gap-2 mb-2">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">2. Prediksi Kredit (Pengeluaran)</span>
-                <h3 class="text-base font-bold text-slate-800">Historical Avg vs Weighted Moving Average</h3>
+                <h3 class="text-sm font-bold text-slate-800">Evaluasi Kredit</h3>
+                <p id="evalCreditSubtitle" class="text-xs font-semibold text-teal-600">Kredit Mendekati Weighted Moving Average</p>
               </div>
-              <span id="creditDiffBadge" class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">Selisih: -Rp30.333</span>
-            </div>
-
-            <!-- Kartu Angka Berdampingan -->
-            <div class="grid grid-cols-2 gap-3 mb-4">
-              <div class="rounded-xl border border-pink-100 bg-pink-50/40 p-3.5">
-                <p class="text-[11px] font-semibold text-slate-600">Historical Average</p>
-                <p id="predCreditHistVal" class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900">Rp662.667</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">Rata-rata merata per bulan</p>
-              </div>
-              <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
-                <p class="text-[11px] font-semibold text-rose-700">Weighted Moving Avg (WMA)</p>
-                <p id="predCreditWmaVal" class="mt-1 text-xl sm:text-2xl font-extrabold text-rose-700">Rp632.333</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">Bobot kronologis (1, 2, 3)</p>
+              <div class="rounded-lg border border-rose-200 bg-rose-50/70 px-2.5 py-1 text-right">
+                <span class="block text-[10px] text-slate-500">Aktual Bulan Terakhir</span>
+                <strong id="evalCreditActualVal" class="text-xs font-extrabold text-slate-900">Rp500.000</strong>
               </div>
             </div>
 
-            <!-- Grouped Bar Chart Kredit -->
-            <div class="relative h-60 w-full">
-              <canvas id="chartPredCreditCompare"></canvas>
+            <div class="relative h-48 w-full mt-2">
+              <canvas id="chartEvalCredit"></canvas>
             </div>
           </div>
+
+          <div class="mt-3 space-y-1.5 border-t border-pink-100 pt-2.5 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>HA: <strong id="evalCreditHaText" class="text-slate-800">Rp662.667</strong></span>
+              <span>WMA: <strong id="evalCreditWmaText" class="text-teal-700">Rp632.333</strong></span>
+            </div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-500">Selisih Terkecil: <strong id="evalCreditDiffText" class="text-slate-800">Rp132.333</strong></span>
+              <span class="font-bold text-emerald-700">Akurasi: <span id="evalCreditAccText">73,5%</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metode Paling Relevan (4 kolom) -->
+        <div class="card-panel p-4 lg:col-span-4 flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">Metode Paling Relevan</h3>
+              <span class="rounded-md bg-pink-50 px-2 py-0.5 text-[10px] font-bold text-pink-700 border border-pink-200">Evaluasi Akurasi</span>
+            </div>
+
+            <!-- Box Relevansi Debit -->
+            <div class="rounded-xl border border-pink-200/80 bg-pink-50/40 p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-slate-700">Debit (Pemasukan)</span>
+                <span id="bestDebitMethodBadge" class="rounded-md bg-pink-100 px-2 py-0.5 text-[11px] font-bold text-pink-800">Weighted Moving Average</span>
+              </div>
+              <p id="bestDebitMethodDesc" class="text-[11px] leading-relaxed text-slate-600">
+                Weighted Moving Average (WMA) lebih relevan dengan selisih Rp113.167 (akurasi 82,3%) dibandingkan Historical Average (HA) yang selisihnya Rp149.667.
+              </p>
+            </div>
+
+            <!-- Box Relevansi Kredit -->
+            <div class="rounded-xl border border-teal-200/80 bg-teal-50/40 p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-slate-700">Kredit (Pengeluaran)</span>
+                <span id="bestCreditMethodBadge" class="rounded-md bg-teal-100 px-2 py-0.5 text-[11px] font-bold text-teal-800">Weighted Moving Average</span>
+              </div>
+              <p id="bestCreditMethodDesc" class="text-[11px] leading-relaxed text-slate-600">
+                Weighted Moving Average (WMA) lebih relevan dengan selisih Rp132.333 (akurasi 73,5%) dibandingkan Historical Average (HA) yang selisihnya Rp162.667.
+              </p>
+            </div>
+          </div>
+
+          <p class="mt-3 text-[11px] text-slate-400 border-t border-pink-100 pt-2">
+            Metode paling relevan dipilih otomatis dari selisih absolut terkecil terhadap nilai aktual bulan terakhir.
+          </p>
         </div>
       </div>
 
-      <!-- BLOK 3 & BLOK 4: PREDIKSI SISA SALDO (Historical Avg) & PREDIKSI TABUNGAN (Historical Avg) -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <!-- 3. Prediksi Sisa Saldo (Historical Avg) -->
-        <div class="card-panel p-5 flex flex-col justify-between">
+      <!-- BAGIAN 2: PREDIKSI TABUNGAN & PREDIKSI SISA SALDO -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- 2. Prediksi Tabungan (6 kolom) -->
+        <div class="card-panel p-4 lg:col-span-6 flex flex-col justify-between">
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-teal-600">3. Prediksi Sisa Saldo (Historical Avg)</span>
-                <h3 class="text-base font-bold text-slate-800">Proyeksi Saldo Bulanan &amp; per Metode Bayar</h3>
+                <h3 class="text-sm font-bold text-slate-800">2. Prediksi Tabungan</h3>
+                <p class="text-[11px] text-slate-400">Perbandingan Tabungan Bulanan (Historical Avg) vs Total Tabungan Terkumpul</p>
               </div>
-              <div class="rounded-xl bg-teal-50 px-3 py-1.5 border border-teal-200 text-right">
-                <span class="block text-[10px] font-semibold uppercase text-teal-700">Prediksi Sisa Saldo / Bln</span>
-                <strong id="predNetBalanceHistVal" class="text-base font-extrabold text-teal-800">Rp127.000</strong>
-              </div>
+              <span id="predSavingsEstBadge" class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                Estimasi Target: Tercapai
+              </span>
             </div>
 
-            <p class="text-xs text-slate-500 mb-3">
-              Dihitung dari <code class="rounded bg-pink-50 px-1 text-pink-800">Sisa Saldo Total / Jumlah Bulan Aktif</code> serta dipecah ke masing-masing saluran pembayaran (Cash, QRIS, Transfer).
-            </p>
+            <div class="relative h-44 w-full mt-2">
+              <canvas id="chartPredSavingsSimple"></canvas>
+            </div>
+          </div>
 
-            <!-- Diverging Horizontal Bar Chart -->
-            <div class="relative h-56 w-full">
+          <div class="mt-3 space-y-2">
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-lg bg-pink-50/60 p-2 border border-pink-100 flex justify-between">
+                <span class="text-slate-500">Tabungan / Bulan:</span>
+                <strong id="predMonthlySavingText" class="text-pink-700">Rp127.000</strong>
+              </div>
+              <div class="rounded-lg bg-emerald-50/60 p-2 border border-emerald-100 flex justify-between">
+                <span class="text-slate-500">Total Tabungan:</span>
+                <strong id="predTotalSavingText" class="text-emerald-700">Rp381.000</strong>
+              </div>
+            </div>
+            <div id="explainPredSavings" class="insight-note">
+              Dengan rata-rata surplus Rp127.000/bulan, total tabungan terkumpul Rp381.000 sudah melampaui target tabungan aktif.
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Prediksi Sisa Saldo per Metode Bayar + Grand Total (6 kolom) -->
+        <div class="card-panel p-4 lg:col-span-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">3. Prediksi Sisa Saldo</h3>
+                <p class="text-[11px] text-slate-400">Proyeksi rata-rata saldo bulanan per Metode Bayar &amp; Grand Total</p>
+              </div>
+              <span class="rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800 border border-teal-200">
+                Rata-rata/Bulan: <span id="predBalanceGrandText">Rp127.000</span>
+              </span>
+            </div>
+
+            <div class="relative h-44 w-full mt-2">
               <canvas id="chartPredMethodBalance"></canvas>
             </div>
           </div>
 
-          <div id="predMethodSummaryRow" class="mt-3 grid grid-cols-3 gap-2 border-t border-pink-100 pt-3 text-center text-xs">
-            <!-- Diisi otomatis oleh JS -->
-          </div>
-        </div>
-
-        <!-- 4. Prediksi Tabungan (Historical Avg) -->
-        <div class="card-panel p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">4. Prediksi Tabungan (Historical Avg)</span>
-                <h3 class="text-base font-bold text-slate-800">Kapasitas Tabungan Bulanan vs Target &amp; Simulasi</h3>
-              </div>
-              <span id="predSavingsStatusBadge" class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                Surplus Target
-              </span>
-            </div>
-
-            <!-- 3 Mini Metric Cards -->
-            <div class="grid grid-cols-3 gap-2.5 mb-3 text-center">
-              <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-2.5">
-                <p class="text-[10px] font-semibold text-emerald-700">Prediksi Tabungan/Bln</p>
-                <p id="predSavingBaseVal" class="mt-1 text-sm sm:text-base font-extrabold text-emerald-800">Rp127.000</p>
-              </div>
-              <div class="rounded-xl bg-pink-50/80 border border-pink-200 p-2.5">
-                <p class="text-[10px] font-semibold text-pink-700">Target (<span id="predTargetPctLbl">10%</span>)/Bln</p>
-                <p id="predSavingTargetVal" class="mt-1 text-sm sm:text-base font-extrabold text-pink-800">Rp78.967</p>
-              </div>
-              <div class="rounded-xl bg-teal-50/70 border border-teal-200 p-2.5">
-                <p class="text-[10px] font-semibold text-teal-700">Setelah Simulasi</p>
-                <p id="predSavingSimVal" class="mt-1 text-sm sm:text-base font-extrabold text-teal-800">Rp127.000</p>
-              </div>
-            </div>
-
-            <!-- Bar Chart Perbandingan Tabungan Bulanan -->
-            <div class="relative h-48 w-full">
-              <canvas id="chartPredSavingsCompare"></canvas>
-            </div>
-          </div>
-
-          <div class="mt-3 rounded-xl bg-pink-50/50 px-3.5 py-2.5 text-xs text-slate-600 flex items-center justify-between border border-pink-100">
-            <span>Selisih Kapasitas Tabungan terhadap Target Bulanan:</span>
-            <strong id="predSavingGapText" class="text-emerald-700 font-bold">+Rp48.033 / bulan</strong>
-          </div>
-        </div>
-      </div>
-
-      <!-- TABEL RINGKASAN BULANAN (HISTORICAL VS WMA BREAKDOWN) -->
-      <div class="card-panel p-5">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-800">Rincian Agregasi Bulanan &amp; Bobot Weighted Moving Average</h3>
-            <p class="text-xs text-slate-500">Data aktual per bulan yang menjadi dasar perhitungan Historical Average dan Weighted Moving Average.</p>
-          </div>
-        </div>
-        <div class="overflow-x-auto rounded-xl border border-pink-200/80">
-          <table class="min-w-full divide-y divide-pink-100 text-left text-xs">
-            <thead class="bg-pink-50/70 text-[11px] font-bold uppercase tracking-wider text-pink-900/70">
-              <tr>
-                <th class="px-4 py-3">Periode Bulan</th>
-                <th class="px-4 py-3 text-right">Debit / Pemasukan</th>
-                <th class="px-4 py-3 text-right">Kredit / Pengeluaran</th>
-                <th class="px-4 py-3 text-right">Sisa Saldo Bulanan</th>
-                <th class="px-4 py-3 text-center">Bobot WMA</th>
-              </tr>
-            </thead>
-            <tbody id="monthlySummaryTableBody" class="divide-y divide-pink-50 bg-white">
+          <div class="mt-3 space-y-2">
+            <div id="predMethodSummaryRow" class="grid grid-cols-3 gap-2 text-center text-xs">
               <!-- Diisi otomatis oleh JS -->
-            </tbody>
-          </table>
+            </div>
+            <div id="explainPredBalance" class="insight-note">
+              Saluran Cash menyumbang surplus bulanan Rp179.667/bulan dan Transfer Rp16.667/bulan, sementara QRIS rata-rata -Rp69.333/bulan.
+            </div>
+          </div>
         </div>
       </div>
+
+      <!-- BAGIAN 3: 4. ADAPTABILITY BATAS PENGELUARAN & ANOMALI HARIAN -->
+      <div class="card-panel p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">4. Adaptability Batas Pengeluaran &amp; Anomali Harian</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Batas Aman Adaptif (WMA Harian Aktif): <strong id="adaptSafeLimitText" class="text-amber-700">Rp37.241/Hari</strong>
+              <span class="mx-1.5 text-pink-300">•</span>
+              Batas Anomali (UCL +1.5σ): <strong id="adaptUclLimitText" class="text-rose-700">Rp65.432/Hari</strong>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 text-emerald-700">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span> Normal (&le; Batas Aman)
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-amber-600">
+              <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span> Warning (&gt; Batas Aman)
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-rose-600">
+              <span class="h-2.5 w-2.5 rounded-full bg-rose-600"></span> Anomali (&ge; UCL +1.5σ)
+            </span>
+          </div>
+        </div>
+
+        <!-- Line Chart Harian dengan Titik Warna Normal / Warning / Anomali -->
+        <div class="relative h-64 w-full">
+          <canvas id="chartAdaptiveAnomaly"></canvas>
+        </div>
+
+        <!-- Box Kesimpulan Adaptability (Seperti Gambar Referensi) -->
+        <div class="rounded-xl border border-pink-200/90 bg-gradient-to-r from-pink-50/70 via-white to-rose-50/60 p-4">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Kesimpulan Adaptability</span>
+            <span id="adaptStatusPill" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">Perlu Pengendalian</span>
+            <span id="adaptStatsMeta" class="text-xs font-medium text-slate-500">CV 48,7% • 51 Hari Aktif (24 Normal, 25 Warning, 2 Anomali)</span>
+          </div>
+          <p id="adaptConclusionNarrative" class="text-xs leading-relaxed text-slate-700">
+            Sebanyak 24 dari 51 hari aktif berada pada zona Normal. Disarankan menahan pengeluaran harian di bawah batas aman adaptif terutama pada tanggal rawan lonjakan.
+          </p>
+        </div>
+      </div>
+
+      <!-- BAGIAN 4: 5. OPTIMASI PENGELUARAN & TABUNGAN -->
+      <div class="card-panel p-5 space-y-4">
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-12 items-center">
+          <!-- Judul & Ringkasan Kiri (3 kolom) -->
+          <div class="xl:col-span-3">
+            <h3 class="text-base font-bold text-slate-800">5. Optimasi Pengeluaran &amp; Tabungan</h3>
+            <p id="optSummaryInlineText" class="mt-1 text-xs font-bold text-emerald-700">
+              Pangkas 0% (+Rp0/bln) • Tercapai
+            </p>
+            <p class="mt-1 text-[11px] text-slate-500">
+              Atur persentase pangkas belanja, dana darurat, dan target tabungan untuk melihat dampak optimasi secara langsung.
+            </p>
+          </div>
+
+          <!-- Panel Kontrol Interaktif (9 kolom) -->
+          <div class="xl:col-span-9 rounded-2xl border border-pink-200/80 bg-pink-50/40 p-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 items-center">
+              <!-- Kontrol 1: Slider Pangkas Belanja (%) -->
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <label for="optCutSlider" class="font-semibold text-slate-700">Pangkas Belanja</label>
+                  <span id="optCutPctBadge" class="rounded-md bg-white border border-pink-200 px-2 py-0.5 font-bold text-pink-700">0%</span>
+                </div>
+                <input id="optCutSlider" type="range" min="0" max="40" step="1" value="0" oninput="onOptControlChange()" class="w-full" />
+              </div>
+
+              <!-- Kontrol 2: Input Dana Darurat (Rp) -->
+              <div>
+                <label for="optEmergencyInput" class="block text-xs font-semibold text-slate-700 mb-1">Dana Darurat (Rp)</label>
+                <input id="optEmergencyInput" type="number" min="0" step="10000" value="0" oninput="onOptControlChange()" class="w-full rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:border-pink-500 focus:outline-none" />
+                <span class="block text-[10px] text-slate-400 mt-0.5">Cadangan darurat bulanan</span>
+              </div>
+
+              <!-- Kontrol 3: Input Target Tabungan (Rp) -->
+              <div>
+                <label for="optTargetRpInput" class="block text-xs font-semibold text-slate-700 mb-1">Target Tabungan (Rp)</label>
+                <input id="optTargetRpInput" type="number" min="0" step="10000" value="236900" oninput="onOptControlChange()" class="w-full rounded-xl border border-pink-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 focus:border-pink-500 focus:outline-none" />
+                <span class="block text-[10px] text-slate-400 mt-0.5">Default 10% pemasukan</span>
+              </div>
+
+              <!-- Kontrol 4: Status Estimasi Tercapai -->
+              <div class="rounded-xl bg-white border border-pink-200/80 p-3 text-center">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Estimasi Tercapai</span>
+                <strong id="optAchievedStatusText" class="mt-0.5 block text-sm font-extrabold text-emerald-600">Tercapai</strong>
+                <span id="optAchievedSubText" class="block text-[10px] text-slate-500 mt-0.5">Surplus +Rp144.100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dua Grafik Optimasi Berdampingan (Sesuai Gambar Referensi) -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 pt-2">
+          <!-- Kiri: Dampak ke Proyeksi Tabungan -->
+          <div class="rounded-xl border border-pink-100 bg-white p-4">
+            <h4 class="text-xs font-bold text-slate-800 mb-1">Dampak ke Proyeksi Tabungan</h4>
+            <p class="text-[11px] text-slate-400 mb-3">Perbandingan Proyeksi Tabungan Awal vs Proyeksi Total Tabungan Setelah Optimasi &amp; Dana Darurat</p>
+            <div class="relative h-48 w-full">
+              <canvas id="chartOptSavingsImpact"></canvas>
+            </div>
+          </div>
+
+          <!-- Kanan: Optimasi Pengeluaran per Kategori -->
+          <div class="rounded-xl border border-pink-100 bg-white p-4">
+            <h4 class="text-xs font-bold text-slate-800 mb-1">Optimasi Pengeluaran per Kategori</h4>
+            <p class="text-[11px] text-slate-400 mb-3">Batas anggaran pengeluaran bulanan per kategori setelah pemangkasan <span id="optCatPctNote">0%</span></p>
+            <div class="relative h-48 w-full">
+              <canvas id="chartOptCategoryLimits"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div id="explainOptimizationBox" class="insight-note">
+          Tanpa pemangkasan tambahan (0%), batas pengeluaran bulanan tetap Rp662.667/bulan dan target tabungan Rp236.900 sudah tercapai dari sisa saldo Rp381.000.
+        </div>
+      </div>
+
+      <!-- BAGIAN 5: 6. KESIMPULAN KESELURUHAN & REKOMENDASI BI -->
+      <div class="card-panel p-5 bg-gradient-to-br from-white via-pink-50/40 to-rose-50/50 border-pink-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 text-white text-xs font-extrabold">BI</span>
+            <div>
+              <h3 class="text-base font-bold text-slate-900">6. Kesimpulan Keseluruhan &amp; Rekomendasi BI</h3>
+              <p class="text-[11px] text-slate-500">Sintesis otomatis dari evaluasi model prediksi, deteksi anomali adaptif, dan simulasi optimasi anggaran</p>
+            </div>
+          </div>
+          <span id="biOverallHealthBadge" class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+            Status Keuangan: Sehat &amp; Surplus
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <!-- Kolom Kiri: Kesimpulan Analitik -->
+          <div class="rounded-xl border border-pink-200/80 bg-white p-4 space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-pink-700">Kesimpulan Analitik</h4>
+            <ul id="biConclusionList" class="space-y-2 text-xs leading-relaxed text-slate-700 list-disc pl-4">
+              <!-- Diisi otomatis oleh JS -->
+            </ul>
+          </div>
+
+          <!-- Kolom Kanan: Rekomendasi Strategis BI -->
+          <div class="rounded-xl border border-teal-200/80 bg-white p-4 space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-teal-700">Rekomendasi Strategis Business Intelligence</h4>
+            <ul id="biRecommendationList" class="space-y-2 text-xs leading-relaxed text-slate-700 list-disc pl-4">
+              <!-- Diisi otomatis oleh JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+
     </section>
 
   </main>
 
-  <!-- FOOTER -->
+  <!-- FOOTER (TANPA TEKS POJOK KANAN) -->
   <footer class="border-t border-pink-200/80 bg-white py-4 mt-8">
     <div class="mx-auto max-w-[1440px] px-4 sm:px-6 flex items-center justify-start text-xs text-slate-700">
       <p class="font-bold text-pink-900">Aliyan Nazwa_Kecerdasan bisnis Universitas Pamulang</p>
@@ -663,7 +879,7 @@
 
   <script>
     // =========================================================================
-    // 1. DATASET BAWAAN (136 TRANSAKSI PERSIS DARI DOMPET DIGITAL.XLSX)
+    // 1. DATASET BAWAAN (136 TRANSAKSI DARI DOMPET DIGITAL.XLSX)
     // =========================================================================
     const DEFAULT_TRANSACTIONS = [
       {"Tanggal":"2026-09-01","Kategori":"Pemasukan","Tipe Transaksi":"Pemasukan","Metode Bayar":"Cash","Keterangan":"Uang jajan","Nominal":100000},
@@ -805,12 +1021,13 @@
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE & FORMATTERS
+    // 2. STATE & FORMATTER UTILITIES
     // =========================================================================
     let rawTransactions = [...DEFAULT_TRANSACTIONS];
     let filteredTransactions = [...DEFAULT_TRANSACTIONS];
     let activeTab = 'tab1';
     const charts = {};
+    let userManuallyEditedTargetRp = false;
 
     const MONTH_NAMES_ID = {
       '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
@@ -887,7 +1104,6 @@
         }
       });
 
-      // Resize charts when tab becomes visible
       setTimeout(() => {
         Object.values(charts).forEach(ch => {
           try { if (ch && typeof ch.resize === 'function') ch.resize(); } catch (e) {}
@@ -896,7 +1112,7 @@
     }
 
     // =========================================================================
-    // 4. POPULATE FILTER DROPDOWNS & FILTERING
+    // 4. FILTER & SYNCHRONIZED SIMULATION CONTROLS
     // =========================================================================
     function populateFilterOptions() {
       const monthSel = document.getElementById('filterMonth');
@@ -922,19 +1138,42 @@
       document.getElementById('filterType').value = 'ALL';
       document.getElementById('filterMethod').value = 'ALL';
       document.getElementById('filterCategory').value = 'ALL';
+      userManuallyEditedTargetRp = false;
       applyAllFiltersAndRender();
     }
 
-    function onSimulationChange() {
+    function onTopSimulationChange() {
       const targetPct = Number(document.getElementById('simTargetSlider').value) || 10;
       const cutPct = Number(document.getElementById('simCutSlider').value) || 0;
       document.getElementById('simTargetPctLabel').textContent = `${targetPct}%`;
       document.getElementById('simCutPctLabel').textContent = `${cutPct}%`;
+
+      // Sinkronkan slider Pangkas Belanja di Dashboard 2
+      const optCut = document.getElementById('optCutSlider');
+      if (optCut) optCut.value = cutPct;
+      const optBadge = document.getElementById('optCutPctBadge');
+      if (optBadge) optBadge.textContent = `${cutPct}%`;
+
+      userManuallyEditedTargetRp = false;
+      applyAllFiltersAndRender();
+    }
+
+    function onOptControlChange() {
+      const optCut = Number(document.getElementById('optCutSlider').value) || 0;
+      document.getElementById('optCutPctBadge').textContent = `${optCut}%`;
+
+      // Sinkronkan ke slider atas
+      const topCut = document.getElementById('simCutSlider');
+      if (topCut) topCut.value = optCut;
+      const topCutLbl = document.getElementById('simCutPctLabel');
+      if (topCutLbl) topCutLbl.textContent = `${optCut}%`;
+
+      userManuallyEditedTargetRp = true;
       applyAllFiltersAndRender();
     }
 
     // =========================================================================
-    // 5. CORE ANALYTICS ENGINE (HISTORICAL AVG & WEIGHTED MOVING AVERAGE)
+    // 5. CORE BI ANALYTICS ENGINE (HA, WMA, ADAPTABILITY UCL, OPTIMASI)
     // =========================================================================
     function computeMetrics(rows) {
       let totalDebit = 0;
@@ -942,28 +1181,28 @@
       let debitCount = 0;
       let creditCount = 0;
 
-      const methodMap = {}; // { Cash: { debit, credit, count } }
+      const methodMap = {};
       const expenseCatMap = {};
       const incomeCatMap = {};
       const dailyDebit = new Array(32).fill(0);
       const dailyCredit = new Array(32).fill(0);
-      const monthlyMap = {}; // { '2026-09': { debit, credit } }
+      const monthlyMap = {};
+      const activeExpenseByDate = {}; // { '2026-09-01': totalCreditThatDate }
 
       rows.forEach(r => {
         const amt = Number(r.Nominal) || 0;
         const isDebit = r['Tipe Transaksi'] === 'Pemasukan';
         const method = r['Metode Bayar'] || 'Lainnya';
         const cat = r.Kategori || 'Lainnya';
-        const ym = (r.Tanggal || '').slice(0, 7);
-        const dayNum = parseInt((r.Tanggal || '').split('-')[2], 10);
+        const dateStr = r.Tanggal || '';
+        const ym = dateStr.slice(0, 7);
+        const dayNum = parseInt(dateStr.split('-')[2], 10);
 
         if (!methodMap[method]) methodMap[method] = { debit: 0, credit: 0, count: 0, totalVolume: 0 };
         methodMap[method].count += 1;
         methodMap[method].totalVolume += amt;
 
-        if (ym) {
-          if (!monthlyMap[ym]) monthlyMap[ym] = { debit: 0, credit: 0 };
-        }
+        if (ym && !monthlyMap[ym]) monthlyMap[ym] = { debit: 0, credit: 0 };
 
         if (isDebit) {
           totalDebit += amt;
@@ -979,86 +1218,134 @@
           expenseCatMap[cat] = (expenseCatMap[cat] || 0) + amt;
           if (dayNum >= 1 && dayNum <= 31) dailyCredit[dayNum] += amt;
           if (ym) monthlyMap[ym].credit += amt;
+          if (dateStr) {
+            activeExpenseByDate[dateStr] = (activeExpenseByDate[dateStr] || 0) + amt;
+          }
         }
       });
 
       const netBalance = totalDebit - totalCredit;
       const savingsRatio = totalDebit > 0 ? (netBalance / totalDebit) * 100 : 0;
 
-      // Urutkan bulan secara kronologis untuk Historical Avg & Weighted Moving Average
+      // Urutkan bulan kronologis
       const sortedMonths = Object.keys(monthlyMap).sort();
       const monthCount = Math.max(sortedMonths.length, 1);
 
-      // Historical Average (Total / n Bulan)
+      // Historical Average (HA)
       const histDebitAvg = totalDebit / monthCount;
       const histCreditAvg = totalCredit / monthCount;
       const histNetAvg = netBalance / monthCount;
 
-      // Weighted Moving Average (WMA 3 periode terakhir dengan bobot 1, 2, 3)
+      // Weighted Moving Average (WMA 3 bulan terakhir bobot 1 : 2 : 3)
       const recentMonths = sortedMonths.slice(-3);
       let weightSum = 0;
       let weightedDebitSum = 0;
       let weightedCreditSum = 0;
-      const monthWeights = {};
-
       recentMonths.forEach((ym, idx) => {
-        const w = idx + 1; // 1 untuk terlama di jendela, ..., 3 untuk terbaru
-        monthWeights[ym] = w;
+        const w = idx + 1;
         weightSum += w;
         weightedDebitSum += monthlyMap[ym].debit * w;
         weightedCreditSum += monthlyMap[ym].credit * w;
       });
-
       const wmaDebit = weightSum > 0 ? weightedDebitSum / weightSum : 0;
       const wmaCredit = weightSum > 0 ? weightedCreditSum / weightSum : 0;
 
-      // Simulasi Parameters
+      // Evaluasi terhadap Aktual Bulan Terakhir
+      const lastMonthKey = sortedMonths[sortedMonths.length - 1] || '';
+      const lastMonthLabel = formatMonthLabel(lastMonthKey);
+      const actualLastDebit = lastMonthKey ? monthlyMap[lastMonthKey].debit : 0;
+      const actualLastCredit = lastMonthKey ? monthlyMap[lastMonthKey].credit : 0;
+
+      const diffDebitHA = Math.abs(actualLastDebit - histDebitAvg);
+      const diffDebitWMA = Math.abs(actualLastDebit - wmaDebit);
+      const bestDebitMethod = diffDebitWMA <= diffDebitHA ? 'Weighted Moving Average' : 'Historical Average';
+      const bestDebitShort = diffDebitWMA <= diffDebitHA ? 'WMA' : 'HA';
+      const bestDebitDiff = Math.min(diffDebitHA, diffDebitWMA);
+      const accDebit = actualLastDebit > 0 ? Math.max(0, (1 - bestDebitDiff / actualLastDebit) * 100) : 100;
+
+      const diffCreditHA = Math.abs(actualLastCredit - histCreditAvg);
+      const diffCreditWMA = Math.abs(actualLastCredit - wmaCredit);
+      const bestCreditMethod = diffCreditWMA <= diffCreditHA ? 'Weighted Moving Average' : 'Historical Average';
+      const bestCreditShort = diffCreditWMA <= diffCreditHA ? 'WMA' : 'HA';
+      const bestCreditDiff = Math.min(diffCreditHA, diffCreditWMA);
+      const accCredit = actualLastCredit > 0 ? Math.max(0, (1 - bestCreditDiff / actualLastCredit) * 100) : 100;
+
+      // Adaptability Batas Pengeluaran & Anomali Harian (berbasis Hari Aktif Pengeluaran)
+      const sortedExpDates = Object.keys(activeExpenseByDate).sort();
+      const activeDayVals = sortedExpDates.map(d => activeExpenseByDate[d]);
+      const activeDaysCount = activeDayVals.length;
+
+      // Batas Aman Adaptif = WMA 3 hari aktif terakhir (bobot 1:2:3) atau rata-rata harian aktif
+      let safeDailyLimit = 0;
+      if (activeDaysCount > 0) {
+        const tailDays = activeDayVals.slice(-3);
+        let dw = 0, dsum = 0;
+        tailDays.forEach((v, i) => {
+          const w = i + 1;
+          dw += w;
+          dsum += v * w;
+        });
+        safeDailyLimit = dsum / dw;
+      }
+
+      // Mean, Std Dev, UCL (+1.5 SD), & CV%
+      const meanDailyActive = activeDaysCount > 0
+        ? activeDayVals.reduce((a, b) => a + b, 0) / activeDaysCount
+        : 0;
+      const varianceDaily = activeDaysCount > 1
+        ? activeDayVals.reduce((acc, v) => acc + Math.pow(v - meanDailyActive, 2), 0) / (activeDaysCount - 1)
+        : 0;
+      const sdDaily = Math.sqrt(varianceDaily);
+      const uclDailyLimit = meanDailyActive + 1.5 * sdDaily;
+      const cvDailyPct = meanDailyActive > 0 ? (sdDaily / meanDailyActive) * 100 : 0;
+
+      let normalDays = 0, warningDays = 0, anomalyDays = 0;
+      let peakDateStr = '-', peakDateVal = 0;
+      sortedExpDates.forEach(d => {
+        const val = activeExpenseByDate[d];
+        if (val > peakDateVal) {
+          peakDateVal = val;
+          peakDateStr = d;
+        }
+        if (val >= uclDailyLimit && uclDailyLimit > 0) anomalyDays += 1;
+        else if (val > safeDailyLimit) warningDays += 1;
+        else normalDays += 1;
+      });
+
+      // Parameter Simulasi & Optimasi
       const targetPct = Number(document.getElementById('simTargetSlider').value) || 10;
       const cutPct = Number(document.getElementById('simCutSlider').value) || 0;
+      const defaultTargetRp = Math.round(totalDebit * (targetPct / 100));
 
-      const targetSavingsTotal = totalDebit * (targetPct / 100);
+      const optTargetInput = document.getElementById('optTargetRpInput');
+      if (optTargetInput && !userManuallyEditedTargetRp) {
+        optTargetInput.value = defaultTargetRp;
+      }
+      const targetSavingsRp = optTargetInput ? (Number(optTargetInput.value) || 0) : defaultTargetRp;
+      const emergencyFundRp = Number(document.getElementById('optEmergencyInput')?.value) || 0;
+
       const simSavedTotal = totalCredit * (cutPct / 100);
       const simSavedMonthly = histCreditAvg * (cutPct / 100);
       const effectiveSavingsTotal = netBalance + simSavedTotal;
-
-      // Monthly target & savings predictions
-      const histMonthlyTarget = histDebitAvg * (targetPct / 100);
-      const predMonthlySavingsAfterSim = histNetAvg + simSavedMonthly;
+      const netSavingsAfterEmergency = effectiveSavingsTotal - emergencyFundRp;
 
       return {
-        totalDebit,
-        totalCredit,
-        debitCount,
-        creditCount,
-        netBalance,
-        savingsRatio,
-        methodMap,
-        expenseCatMap,
-        incomeCatMap,
-        dailyDebit,
-        dailyCredit,
-        monthlyMap,
-        sortedMonths,
-        monthCount,
-        monthWeights,
-        histDebitAvg,
-        histCreditAvg,
-        histNetAvg,
-        wmaDebit,
-        wmaCredit,
-        targetPct,
-        cutPct,
-        targetSavingsTotal,
-        simSavedTotal,
-        simSavedMonthly,
-        effectiveSavingsTotal,
-        histMonthlyTarget,
-        predMonthlySavingsAfterSim
+        totalDebit, totalCredit, debitCount, creditCount, netBalance, savingsRatio,
+        methodMap, expenseCatMap, incomeCatMap, dailyDebit, dailyCredit,
+        monthlyMap, sortedMonths, monthCount,
+        histDebitAvg, histCreditAvg, histNetAvg, wmaDebit, wmaCredit,
+        lastMonthLabel, actualLastDebit, actualLastCredit,
+        diffDebitHA, diffDebitWMA, bestDebitMethod, bestDebitShort, bestDebitDiff, accDebit,
+        diffCreditHA, diffCreditWMA, bestCreditMethod, bestCreditShort, bestCreditDiff, accCredit,
+        activeDaysCount, safeDailyLimit, uclDailyLimit, cvDailyPct,
+        normalDays, warningDays, anomalyDays, peakDateStr, peakDateVal,
+        targetPct, cutPct, targetSavingsRp, emergencyFundRp,
+        simSavedTotal, simSavedMonthly, effectiveSavingsTotal, netSavingsAfterEmergency
       };
     }
 
     // =========================================================================
-    // 6. CHART HELPER (SAFE RENDER WITH TRY-CATCH)
+    // 6. SAFE CHART RENDER HELPER
     // =========================================================================
     function upsertChart(id, config) {
       try {
@@ -1094,16 +1381,16 @@
 
         const m = computeMetrics(filteredTransactions);
 
-        // Update Filter & Simulation Mini Badges
+        // Update Filter & Top Simulation Mini Badges
         document.getElementById('filteredRowCount').textContent = filteredTransactions.length;
         document.getElementById('totalRowCount').textContent = rawTransactions.length;
         document.getElementById('activeMonthCount').textContent = `${m.sortedMonths.length} Bulan`;
 
-        document.getElementById('simTargetValMini').textContent = formatIDR(m.targetSavingsTotal);
-        const simReached = m.effectiveSavingsTotal >= m.targetSavingsTotal;
+        document.getElementById('simTargetValMini').textContent = formatIDR(m.targetSavingsRp);
+        const topSimOk = m.effectiveSavingsTotal >= m.targetSavingsRp;
         const simMiniEl = document.getElementById('simTargetStatusMini');
-        simMiniEl.textContent = simReached ? 'Tercapai' : 'Belum Tercapai';
-        simMiniEl.className = simReached ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-semibold';
+        simMiniEl.textContent = topSimOk ? 'Tercapai' : 'Belum Tercapai';
+        simMiniEl.className = topSimOk ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-semibold';
 
         document.getElementById('simCutTotalSavedMini').textContent = formatIDR(m.simSavedTotal);
         document.getElementById('simCutMonthlySavedMini').textContent = formatIDR(m.simSavedMonthly);
@@ -1116,25 +1403,37 @@
     }
 
     // =========================================================================
-    // 8. RENDER DASHBOARD 1 (8 KOMPONEN VISUALISASI & METRIK)
+    // 8. RENDER DASHBOARD 1 — RINGKASAN KEUANGAN + PENJELASAN DINAMIS
     // =========================================================================
     function renderDashboard1(m) {
-      // 1. KPI Cards
+      // 1. KPI Cards + Penjelasan Singkat
       document.getElementById('kpiTotalDebit').textContent = formatIDR(m.totalDebit);
       document.getElementById('kpiDebitSub').textContent = `${m.debitCount} transaksi masuk terfilter`;
+      document.getElementById('kpiDebitExplain').textContent =
+        `Rata-rata pemasukan ${formatIDR(m.histDebitAvg)}/bulan dari ${m.sortedMonths.length} bulan aktif.`;
 
       document.getElementById('kpiTotalCredit').textContent = formatIDR(m.totalCredit);
       document.getElementById('kpiCreditSub').textContent = `${m.creditCount} transaksi keluar terfilter`;
+      const spendShare = m.totalDebit > 0 ? ((m.totalCredit / m.totalDebit) * 100).toFixed(1).replace('.', ',') : '0,0';
+      document.getElementById('kpiCreditExplain').textContent =
+        `Menyerap ${spendShare}% dari total pemasukan periode berjalan.`;
 
       const balEl = document.getElementById('kpiNetBalance');
       balEl.textContent = formatIDR(m.netBalance);
-      balEl.className = `mt-2 text-2xl font-extrabold ${m.netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      balEl.className = `mt-1.5 text-2xl font-extrabold ${m.netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpiBalanceExplain').textContent = m.netBalance >= 0
+        ? `Arus kas surplus positif sebesar ${formatIDR(m.histNetAvg)}/bulan.`
+        : `Arus kas defisit ${formatIDR(Math.abs(m.histNetAvg))}/bulan; perlu pengendalian belanja.`;
 
       const ratioEl = document.getElementById('kpiSavingsRatio');
       ratioEl.textContent = `${m.savingsRatio.toFixed(2).replace('.', ',')}%`;
-      ratioEl.className = `mt-2 text-2xl font-extrabold ${m.savingsRatio >= m.targetPct ? 'text-teal-600' : 'text-amber-600'}`;
+      ratioEl.className = `mt-1.5 text-2xl font-extrabold ${m.savingsRatio >= m.targetPct ? 'text-teal-600' : 'text-amber-600'}`;
+      const gapPct = (m.savingsRatio - m.targetPct).toFixed(2).replace('.', ',');
+      document.getElementById('kpiRatioExplain').textContent = m.savingsRatio >= m.targetPct
+        ? `Melampaui target tabungan ${m.targetPct}% dengan selisih +${gapPct}%.`
+        : `Masih di bawah target tabungan ${m.targetPct}% (selisih ${gapPct}%).`;
 
-      // 2. Rincian Sisa Saldo (per Metode Bayar)
+      // 2. Rincian Sisa Saldo (Cash, QRIS, Transfer + Grand Total)
       const defaultMethods = ['Cash', 'QRIS', 'Transfer'];
       const allMethods = [...new Set([...defaultMethods, ...Object.keys(m.methodMap)])];
       const methodBalances = allMethods.map(met => {
@@ -1142,16 +1441,23 @@
         return info.debit - info.credit;
       });
 
+      const chartLabels2 = [...allMethods, 'Grand Total'];
+      const chartValues2 = [...methodBalances, m.netBalance];
+      const chartColors2 = chartValues2.map((v, idx) => {
+        if (idx === chartValues2.length - 1) return v >= 0 ? '#10b981' : '#e11d48';
+        return v >= 0 ? '#ec4899' : '#fb7185';
+      });
+
       upsertChart('chartBalanceByMethod', {
         type: 'bar',
         data: {
-          labels: allMethods,
+          labels: chartLabels2,
           datasets: [{
             label: 'Sisa Saldo (Rp)',
-            data: methodBalances,
-            backgroundColor: methodBalances.map(v => v >= 0 ? '#10b981' : '#f43f5e'),
+            data: chartValues2,
+            backgroundColor: chartColors2,
             borderRadius: 6,
-            barThickness: 22
+            barThickness: 20
           }]
         },
         options: {
@@ -1163,35 +1469,35 @@
             tooltip: { callbacks: { label: ctx => ` Saldo: ${formatIDR(ctx.raw)}` } }
           },
           scales: {
-            x: {
-              grid: { color: '#fdf2f8' },
-              ticks: { callback: v => formatShortK(v), font: { size: 10 } }
-            },
+            x: { grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
             y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
           }
         }
       });
 
-      const methodListEl = document.getElementById('methodBalanceList');
-      methodListEl.innerHTML = allMethods.slice(0, 3).map((met, i) => {
+      document.getElementById('methodBalanceList').innerHTML = allMethods.slice(0, 3).map((met, i) => {
         const val = methodBalances[i];
-        const colorCls = val >= 0 ? 'text-emerald-600' : 'text-rose-600';
         return `
-          <div class="rounded-lg bg-pink-50/50 p-2 border border-pink-100/80">
-            <p class="text-[11px] font-medium text-slate-500">${met}</p>
-            <p class="font-bold ${colorCls} mt-0.5">${formatIDR(val)}</p>
+          <div class="rounded-lg bg-pink-50/50 p-1.5 border border-pink-100/80">
+            <p class="text-[10px] font-medium text-slate-500">${met}</p>
+            <p class="font-bold ${val >= 0 ? 'text-emerald-600' : 'text-rose-600'} text-[11px]">${formatIDR(val)}</p>
           </div>
         `;
       }).join('');
 
-      // 3. Target Tabungan
+      const bestMethodIdx = methodBalances.indexOf(Math.max(...methodBalances));
+      const worstMethodIdx = methodBalances.indexOf(Math.min(...methodBalances));
+      document.getElementById('explainBalanceMethod').textContent =
+        `Saldo tertinggi pada ${allMethods[bestMethodIdx]} (${formatIDR(methodBalances[bestMethodIdx])}), sedangkan ${allMethods[worstMethodIdx]} berada di ${formatIDR(methodBalances[worstMethodIdx])} dengan Grand Total ${formatIDR(m.netBalance)}.`;
+
+      // 3. Target Tabungan (Bar Bulanan + Grand Total vs Garis Putus-Putus Target)
       document.getElementById('targetPctDisplay').textContent = `${m.targetPct}%`;
       document.getElementById('targetPctText2').textContent = `${m.targetPct}%`;
-      document.getElementById('targetNominalText').textContent = formatIDR(m.targetSavingsTotal);
+      document.getElementById('targetNominalText').textContent = formatIDR(m.targetSavingsRp);
       document.getElementById('actualPlusSimText').textContent = formatIDR(m.effectiveSavingsTotal);
 
-      const diffTarget = m.effectiveSavingsTotal - m.targetSavingsTotal;
-      const pctAchieved = m.targetSavingsTotal > 0 ? (m.effectiveSavingsTotal / m.targetSavingsTotal) * 100 : 100;
+      const diffTarget = m.effectiveSavingsTotal - m.targetSavingsRp;
+      const pctAchieved = m.targetSavingsRp > 0 ? (m.effectiveSavingsTotal / m.targetSavingsRp) * 100 : 100;
       const barWidth = Math.max(0, Math.min(100, pctAchieved));
 
       const statusBadge = document.getElementById('targetStatusBadge');
@@ -1205,7 +1511,7 @@
         varText.textContent = `Surplus +${formatIDR(diffTarget)}`;
         varText.className = 'text-emerald-700 font-semibold';
       } else {
-        statusBadge.textContent = 'KURANG';
+        statusBadge.textContent = 'BELUM TERCAPAI';
         statusBadge.className = 'rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700';
         progBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
         varText.textContent = `Kurang ${formatIDR(Math.abs(diffTarget))}`;
@@ -1214,61 +1520,96 @@
       progBar.style.width = `${barWidth}%`;
       document.getElementById('targetAchievementPct').textContent = `${pctAchieved.toFixed(1).replace('.', ',')}% dari target`;
 
+      const monthShortLabels = m.sortedMonths.map(ym => MONTH_NAMES_ID[ym.split('-')[1]] || ym);
+      const monthlySavingsVals = m.sortedMonths.map(ym => m.monthlyMap[ym].debit - m.monthlyMap[ym].credit);
+      const targetBarLabels = [...monthShortLabels, 'Grand Total'];
+      const targetBarValues = [...monthlySavingsVals, m.effectiveSavingsTotal];
+      const targetLineValues = targetBarLabels.map(() => m.targetSavingsRp);
+
       upsertChart('chartTargetSavings', {
         type: 'bar',
         data: {
-          labels: [`Target (${m.targetPct}%)`, 'Saldo + Simulasi'],
-          datasets: [{
-            data: [m.targetSavingsTotal, Math.max(0, m.effectiveSavingsTotal)],
-            backgroundColor: ['#ec4899', diffTarget >= 0 ? '#10b981' : '#f59e0b'],
-            borderRadius: 8,
-            barThickness: 38
-          }]
+          labels: targetBarLabels,
+          datasets: [
+            {
+              type: 'line',
+              label: `Target (${formatIDR(m.targetSavingsRp)})`,
+              data: targetLineValues,
+              borderColor: '#10b981',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              fill: false,
+              order: 1
+            },
+            {
+              type: 'bar',
+              label: 'Tabungan (Rp)',
+              data: targetBarValues,
+              backgroundColor: targetBarValues.map((v, i) =>
+                i === targetBarValues.length - 1
+                  ? (v >= m.targetSavingsRp ? '#10b981' : '#f59e0b')
+                  : '#fb7185'
+              ),
+              borderRadius: 6,
+              barThickness: 26,
+              order: 2
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
             legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${formatIDR(ctx.raw)}` } }
+            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
           },
           scales: {
-            y: {
-              beginAtZero: true,
-              grid: { color: '#fdf2f8' },
-              ticks: { callback: v => formatShortK(v), font: { size: 10 } }
-            },
-            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
           }
         }
       });
 
-      // 4. Tren Transaksi Harian (Day 1 - 31)
+      document.getElementById('explainTargetSavings').textContent = diffTarget >= 0
+        ? `Tabungan efektif ${formatIDR(m.effectiveSavingsTotal)} melampaui garis target ${formatIDR(m.targetSavingsRp)} (+${formatIDR(diffTarget)}).`
+        : `Tabungan efektif ${formatIDR(m.effectiveSavingsTotal)} masih kurang ${formatIDR(Math.abs(diffTarget))} dari garis target ${formatIDR(m.targetSavingsRp)}.`;
+
+      // 4. Tren Transaksi Harian (Day 1–31)
       const dayLabels = Array.from({ length: 31 }, (_, i) => `${i + 1}`);
+      let peakDebitDay = 1, peakDebitVal = 0;
+      let peakCreditDay = 1, peakCreditVal = 0;
+      for (let d = 1; d <= 31; d++) {
+        if (m.dailyDebit[d] > peakDebitVal) { peakDebitVal = m.dailyDebit[d]; peakDebitDay = d; }
+        if (m.dailyCredit[d] > peakCreditVal) { peakCreditVal = m.dailyCredit[d]; peakCreditDay = d; }
+      }
+      document.getElementById('peakDebitLabel').textContent = `Tgl ${peakDebitDay} (${formatIDR(peakDebitVal)})`;
+      document.getElementById('peakCreditLabel').textContent = `Tgl ${peakCreditDay} (${formatIDR(peakCreditVal)})`;
+
       upsertChart('chartDailyTrend', {
         type: 'line',
         data: {
           labels: dayLabels,
           datasets: [
             {
-              label: 'Pemasukan (Debit)',
+              label: 'Debit',
               data: dayLabels.map((_, i) => m.dailyDebit[i + 1]),
               borderColor: '#db2777',
-              backgroundColor: 'rgba(219, 39, 119, 0.12)',
-              borderWidth: 2.5,
+              backgroundColor: 'rgba(219, 39, 119, 0.1)',
+              borderWidth: 2,
               tension: 0.3,
               fill: true,
-              pointRadius: 2.5
+              pointRadius: 1.8
             },
             {
-              label: 'Pengeluaran (Kredit)',
+              label: 'Kredit',
               data: dayLabels.map((_, i) => m.dailyCredit[i + 1]),
               borderColor: '#fb7185',
               backgroundColor: 'rgba(251, 113, 133, 0.08)',
-              borderWidth: 2.2,
+              borderWidth: 2,
               tension: 0.3,
               fill: true,
-              pointRadius: 2.5
+              pointRadius: 1.8
             }
           ]
         },
@@ -1281,19 +1622,18 @@
             tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
           },
           scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: {
-              beginAtZero: true,
-              grid: { color: '#fdf2f8' },
-              ticks: { callback: v => formatShortK(v), font: { size: 10 } }
-            }
+            x: { grid: { display: false }, ticks: { font: { size: 9 }, maxTicksLimit: 16 } },
+            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } }
           }
         }
       });
 
+      document.getElementById('explainDailyTrend').textContent =
+        `Pemasukan memuncak pada tanggal ${peakDebitDay} (${formatIDR(peakDebitVal)}), sedangkan pengeluaran tertinggi tercatat pada tanggal ${peakCreditDay} (${formatIDR(peakCreditVal)}).`;
+
       // 5. Pengeluaran per Kategori
       const expEntries = Object.entries(m.expenseCatMap).sort((a, b) => b[1] - a[1]);
-      const expLabels = expEntries.length ? expEntries.map(e => e[0]) : ['Tidak ada pengeluaran'];
+      const expLabels = expEntries.length ? expEntries.map(e => e[0]) : ['Tidak ada'];
       const expValues = expEntries.length ? expEntries.map(e => e[1]) : [0];
 
       upsertChart('chartExpenseByCategory', {
@@ -1305,7 +1645,7 @@
             data: expValues,
             backgroundColor: ['#ec4899', '#f43f5e', '#c084fc', '#f9a8d4', '#fb923c'],
             borderRadius: 6,
-            barThickness: 22
+            barThickness: 20
           }]
         },
         options: {
@@ -1324,12 +1664,8 @@
             }
           },
           scales: {
-            x: {
-              beginAtZero: true,
-              grid: { color: '#f1f5f9' },
-              ticks: { callback: v => formatShortK(v), font: { size: 10 } }
-            },
-            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
           }
         }
       });
@@ -1338,13 +1674,19 @@
         const [topCat, topVal] = expEntries[0];
         const topPct = ((topVal / m.totalCredit) * 100).toFixed(1).replace('.', ',');
         document.getElementById('topExpenseCatText').textContent = `${topCat} (${topPct}%)`;
+        const secondInfo = expEntries[1]
+          ? `, diikuti ${expEntries[1][0]} (${((expEntries[1][1] / m.totalCredit) * 100).toFixed(1).replace('.', ',')}%)`
+          : '';
+        document.getElementById('explainExpenseCat').textContent =
+          `${topCat} menjadi pos terbesar senilai ${formatIDR(topVal)} (${topPct}%)${secondInfo}.`;
       } else {
         document.getElementById('topExpenseCatText').textContent = '-';
+        document.getElementById('explainExpenseCat').textContent = 'Belum ada transaksi pengeluaran pada filter aktif.';
       }
 
       // 6. Pendapatan per Kategori
       const incEntries = Object.entries(m.incomeCatMap).sort((a, b) => b[1] - a[1]);
-      const incLabels = incEntries.length ? incEntries.map(e => e[0]) : ['Tidak ada pemasukan'];
+      const incLabels = incEntries.length ? incEntries.map(e => e[0]) : ['Tidak ada'];
       const incValues = incEntries.length ? incEntries.map(e => e[1]) : [0];
 
       upsertChart('chartIncomeByCategory', {
@@ -1356,7 +1698,7 @@
             data: incValues,
             backgroundColor: ['#10b981', '#0ea5e9', '#8b5cf6', '#14b8a6'],
             borderRadius: 6,
-            barThickness: 24
+            barThickness: 22
           }]
         },
         options: {
@@ -1375,12 +1717,8 @@
             }
           },
           scales: {
-            x: {
-              beginAtZero: true,
-              grid: { color: '#f1f5f9' },
-              ticks: { callback: v => formatShortK(v), font: { size: 10 } }
-            },
-            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
           }
         }
       });
@@ -1389,8 +1727,11 @@
         const [topIncCat, topIncVal] = incEntries[0];
         const topIncPct = ((topIncVal / m.totalDebit) * 100).toFixed(1).replace('.', ',');
         document.getElementById('topIncomeCatText').textContent = `${topIncCat} (${topIncPct}%)`;
+        document.getElementById('explainIncomeCat').textContent =
+          `Sumber dana masuk utama berasal dari ${topIncCat} sebesar ${formatIDR(topIncVal)} (${topIncPct}% dari total debit).`;
       } else {
         document.getElementById('topIncomeCatText').textContent = '-';
+        document.getElementById('explainIncomeCat').textContent = 'Belum ada transaksi pemasukan pada filter aktif.';
       }
 
       // 7. Pembayaran (Distribusi Metode Bayar)
@@ -1402,7 +1743,7 @@
       upsertChart('chartPaymentShare', {
         type: 'doughnut',
         data: {
-          labels: payLabels.length ? payLabels : ['Tidak ada data'],
+          labels: payLabels.length ? payLabels : ['Tidak ada'],
           datasets: [{
             data: payVolumes.length ? payVolumes : [1],
             backgroundColor: payColors,
@@ -1413,9 +1754,9 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
+          cutout: '58%',
           plugins: {
-            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } },
+            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } },
             tooltip: {
               callbacks: {
                 label: ctx => {
@@ -1429,22 +1770,29 @@
         }
       });
 
-      const payListEl = document.getElementById('paymentBreakdownList');
-      payListEl.innerHTML = payLabels.map((met, idx) => {
+      document.getElementById('paymentBreakdownList').innerHTML = payLabels.map((met, idx) => {
         const item = m.methodMap[met];
         const sharePct = totalVolAll > 0 ? ((item.totalVolume / totalVolAll) * 100).toFixed(1) : '0.0';
         return `
           <div class="flex items-center justify-between text-[11px]">
             <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
               <span class="h-2 w-2 rounded-full" style="background:${payColors[idx % payColors.length]}"></span>
-              ${met} (${item.count} transaksi)
+              ${met} (${item.count}x)
             </span>
             <strong class="text-slate-800">${sharePct}%</strong>
           </div>
         `;
       }).join('');
 
-      // 8. Alokasi Anggaran (Kebutuhan Pokok vs Belanja/Lainnya vs Tabungan)
+      if (payLabels.length > 0 && totalVolAll > 0) {
+        const sortedPay = [...payLabels].sort((a, b) => m.methodMap[b].totalVolume - m.methodMap[a].totalVolume);
+        const topPay = sortedPay[0];
+        const topPayPct = ((m.methodMap[topPay].totalVolume / totalVolAll) * 100).toFixed(1).replace('.', ',');
+        document.getElementById('explainPaymentMethod').textContent =
+          `Metode ${topPay} mendominasi ${topPayPct}% dari seluruh perputaran transaksi (${m.methodMap[topPay].count} transaksi).`;
+      }
+
+      // 8. Alokasi Anggaran
       const needsSpent = (m.expenseCatMap['Transportasi'] || 0) + (m.expenseCatMap['Makanan & Minuman'] || 0);
       const wantsSpent = Math.max(0, m.totalCredit - needsSpent);
       const savedAlloc = Math.max(0, m.effectiveSavingsTotal);
@@ -1463,66 +1811,74 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '60%',
+          cutout: '58%',
           plugins: {
-            legend: { position: 'right', labels: { boxWidth: 11, font: { size: 10 } } },
+            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9.5 } } },
             tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${formatIDR(ctx.raw)}` } }
           }
         }
       });
 
       const baseBudgetRef = Math.max(m.totalDebit, m.totalCredit, 1);
+      const needsPct = Math.min(100, (needsSpent / baseBudgetRef) * 100);
+      const wantsPct = Math.min(100, (wantsSpent / baseBudgetRef) * 100);
+      const savedPct = Math.min(100, (savedAlloc / baseBudgetRef) * 100);
+
       const allocItems = [
-        { label: 'Kebutuhan Pokok (Transport & Makan)', val: needsSpent, color: 'bg-pink-500' },
-        { label: 'Belanja & Keperluan Lainnya', val: wantsSpent, color: 'bg-amber-500' },
-        { label: `Tabungan Efektif (Target ${m.targetPct}%)`, val: savedAlloc, color: 'bg-emerald-500' }
+        { label: 'Kebutuhan Pokok', val: needsSpent, pct: needsPct, color: 'bg-pink-500' },
+        { label: 'Belanja & Lainnya', val: wantsSpent, pct: wantsPct, color: 'bg-amber-500' },
+        { label: 'Alokasi Tabungan', val: savedAlloc, pct: savedPct, color: 'bg-emerald-500' }
       ];
 
-      document.getElementById('budgetAllocationBars').innerHTML = allocItems.map(item => {
-        const pct = Math.min(100, (item.val / baseBudgetRef) * 100);
-        return `
-          <div>
-            <div class="flex justify-between text-[11px] mb-0.5">
-              <span class="text-slate-600 font-medium">${item.label}</span>
-              <strong class="text-slate-800">${formatIDR(item.val)} (${pct.toFixed(1)}%)</strong>
-            </div>
-            <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full ${item.color}" style="width:${pct}%"></div>
-            </div>
+      document.getElementById('budgetAllocationBars').innerHTML = allocItems.map(item => `
+        <div>
+          <div class="flex justify-between text-[10.5px] mb-0.5">
+            <span class="text-slate-600 font-medium">${item.label}</span>
+            <strong class="text-slate-800">${formatIDR(item.val)} (${item.pct.toFixed(1)}%)</strong>
           </div>
-        `;
-      }).join('');
+          <div class="h-1.5 w-full rounded-full bg-pink-100 overflow-hidden">
+            <div class="h-full rounded-full ${item.color}" style="width:${item.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('explainBudgetAlloc').textContent =
+        `Kebutuhan pokok menyerap ${needsPct.toFixed(1).replace('.', ',')}% anggaran, belanja & lainnya ${wantsPct.toFixed(1).replace('.', ',')}%, dan alokasi tabungan ${savedPct.toFixed(1).replace('.', ',')}%.`;
     }
 
     // =========================================================================
-    // 9. RENDER DASHBOARD 2 (PERBANDINGAN PREDIKSI: HISTORICAL AVG VS WMA)
+    // 9. RENDER DASHBOARD 2 — PREDIKSI, ANOMALI ADAPTIF, OPTIMASI & BI SUMMARY
     // =========================================================================
     function renderDashboard2(m) {
-      // 1. Prediksi Debit (Historical Avg vs WMA)
-      document.getElementById('predDebitHistVal').textContent = formatIDR(m.histDebitAvg);
-      document.getElementById('predDebitWmaVal').textContent = formatIDR(m.wmaDebit);
-      const debitDiff = m.wmaDebit - m.histDebitAvg;
-      document.getElementById('debitDiffBadge').textContent = `Selisih WMA: ${debitDiff >= 0 ? '+' : ''}${formatIDR(debitDiff)}`;
+      // 1. Evaluasi Debit & Evaluasi Kredit + Metode Paling Relevan
+      document.getElementById('evalDebitSubtitle').textContent = `Debit Mendekati ${m.bestDebitMethod}`;
+      document.getElementById('evalDebitActualVal').textContent = formatIDR(m.actualLastDebit);
+      document.getElementById('evalDebitHaText').textContent = formatIDR(m.histDebitAvg);
+      document.getElementById('evalDebitWmaText').textContent = formatIDR(m.wmaDebit);
+      document.getElementById('evalDebitDiffText').textContent = formatIDR(m.bestDebitDiff);
+      document.getElementById('evalDebitAccText').textContent = `${m.accDebit.toFixed(1).replace('.', ',')}%`;
 
-      const monthShortLabels = m.sortedMonths.map(ym => formatMonthLabel(ym));
-      const debitHistSeries = m.sortedMonths.map(ym => m.monthlyMap[ym].debit);
-
-      upsertChart('chartPredDebitCompare', {
+      upsertChart('chartEvalDebit', {
         type: 'bar',
         data: {
-          labels: [...monthShortLabels, 'Prediksi Bulanan'],
+          labels: ['Debit HA', 'Debit WMA'],
           datasets: [
             {
-              label: 'Aktual / Historical Avg',
-              data: [...debitHistSeries, m.histDebitAvg],
-              backgroundColor: [...m.sortedMonths.map(() => 'rgba(236, 72, 153, 0.32)'), '#db2777'],
-              borderRadius: 6
+              type: 'line',
+              label: `Aktual (${m.lastMonthLabel})`,
+              data: [m.actualLastDebit, m.actualLastDebit],
+              borderColor: '#be185d',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              pointRadius: 0
             },
             {
-              label: 'Weighted Moving Avg (WMA)',
-              data: [...m.sortedMonths.map(() => null), m.wmaDebit],
-              backgroundColor: '#a21caf',
-              borderRadius: 6
+              type: 'bar',
+              label: 'Prediksi Debit',
+              data: [m.histDebitAvg, m.wmaDebit],
+              backgroundColor: ['#f43f5e', '#f59e0b'],
+              borderRadius: 8,
+              barThickness: 42
             }
           ]
         },
@@ -1530,42 +1886,44 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
-            tooltip: { callbacks: { label: ctx => ctx.raw !== null ? ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` : '' } }
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
           },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
           }
         }
       });
 
-      // 2. Prediksi Kredit (Historical Avg vs WMA)
-      document.getElementById('predCreditHistVal').textContent = formatIDR(m.histCreditAvg);
-      document.getElementById('predCreditWmaVal').textContent = formatIDR(m.wmaCredit);
-      const creditDiff = m.wmaCredit - m.histCreditAvg;
-      const creditDiffBadge = document.getElementById('creditDiffBadge');
-      creditDiffBadge.textContent = `Selisih WMA: ${creditDiff >= 0 ? '+' : ''}${formatIDR(creditDiff)}`;
-      creditDiffBadge.className = `rounded-lg px-2.5 py-1 text-xs font-bold ${creditDiff <= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`;
+      document.getElementById('evalCreditSubtitle').textContent = `Kredit Mendekati ${m.bestCreditMethod}`;
+      document.getElementById('evalCreditActualVal').textContent = formatIDR(m.actualLastCredit);
+      document.getElementById('evalCreditHaText').textContent = formatIDR(m.histCreditAvg);
+      document.getElementById('evalCreditWmaText').textContent = formatIDR(m.wmaCredit);
+      document.getElementById('evalCreditDiffText').textContent = formatIDR(m.bestCreditDiff);
+      document.getElementById('evalCreditAccText').textContent = `${m.accCredit.toFixed(1).replace('.', ',')}%`;
 
-      const creditHistSeries = m.sortedMonths.map(ym => m.monthlyMap[ym].credit);
-
-      upsertChart('chartPredCreditCompare', {
+      upsertChart('chartEvalCredit', {
         type: 'bar',
         data: {
-          labels: [...monthShortLabels, 'Prediksi Bulanan'],
+          labels: ['Kredit HA', 'Kredit WMA'],
           datasets: [
             {
-              label: 'Aktual / Historical Avg',
-              data: [...creditHistSeries, m.histCreditAvg],
-              backgroundColor: [...m.sortedMonths.map(() => 'rgba(148, 163, 184, 0.45)'), '#475569'],
-              borderRadius: 6
+              type: 'line',
+              label: `Aktual (${m.lastMonthLabel})`,
+              data: [m.actualLastCredit, m.actualLastCredit],
+              borderColor: '#0f766e',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              pointRadius: 0
             },
             {
-              label: 'Weighted Moving Avg (WMA)',
-              data: [...m.sortedMonths.map(() => null), m.wmaCredit],
-              backgroundColor: '#e11d48',
-              borderRadius: 6
+              type: 'bar',
+              label: 'Prediksi Kredit',
+              data: [m.histCreditAvg, m.wmaCredit],
+              backgroundColor: ['#10b981', '#2dd4bf'],
+              borderRadius: 8,
+              barThickness: 42
             }
           ]
         },
@@ -1573,20 +1931,72 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
-            tooltip: { callbacks: { label: ctx => ctx.raw !== null ? ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` : '' } }
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
           },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
           }
         }
       });
 
-      // 3. Prediksi Sisa Saldo (Historical Avg)
-      const predBalEl = document.getElementById('predNetBalanceHistVal');
-      predBalEl.textContent = formatIDR(m.histNetAvg);
-      predBalEl.className = `text-base font-extrabold ${m.histNetAvg >= 0 ? 'text-teal-800' : 'text-rose-700'}`;
+      // Box Metode Paling Relevan
+      document.getElementById('bestDebitMethodBadge').textContent = m.bestDebitMethod;
+      const otherDebitName = m.bestDebitShort === 'WMA' ? 'Historical Average (HA)' : 'Weighted Moving Average (WMA)';
+      const otherDebitDiff = m.bestDebitShort === 'WMA' ? m.diffDebitHA : m.diffDebitWMA;
+      document.getElementById('bestDebitMethodDesc').textContent =
+        `${m.bestDebitMethod} (${m.bestDebitShort}) lebih relevan dengan selisih ${formatIDR(m.bestDebitDiff)} (akurasi ${m.accDebit.toFixed(1).replace('.', ',')}%) dibandingkan ${otherDebitName} yang selisihnya ${formatIDR(otherDebitDiff)}.`;
+
+      document.getElementById('bestCreditMethodBadge').textContent = m.bestCreditMethod;
+      const otherCreditName = m.bestCreditShort === 'WMA' ? 'Historical Average (HA)' : 'Weighted Moving Average (WMA)';
+      const otherCreditDiff = m.bestCreditShort === 'WMA' ? m.diffCreditHA : m.diffCreditWMA;
+      document.getElementById('bestCreditMethodDesc').textContent =
+        `${m.bestCreditMethod} (${m.bestCreditShort}) lebih relevan dengan selisih ${formatIDR(m.bestCreditDiff)} (akurasi ${m.accCredit.toFixed(1).replace('.', ',')}%) dibandingkan ${otherCreditName} yang selisihnya ${formatIDR(otherCreditDiff)}.`;
+
+      // 2. Prediksi Tabungan
+      document.getElementById('predMonthlySavingText').textContent = formatIDR(m.histNetAvg);
+      document.getElementById('predTotalSavingText').textContent = formatIDR(m.netBalance);
+      const isPredTargetMet = m.netBalance >= m.targetSavingsRp;
+      const predEstBadge = document.getElementById('predSavingsEstBadge');
+      predEstBadge.textContent = isPredTargetMet ? 'Estimasi Target: Tercapai' : 'Estimasi Target: Belum Tercapai';
+      predEstBadge.className = isPredTargetMet
+        ? 'rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700'
+        : 'rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-rose-700';
+
+      upsertChart('chartPredSavingsSimple', {
+        type: 'bar',
+        data: {
+          labels: ['Tabungan / Bulan', 'Total Tabungan'],
+          datasets: [{
+            data: [Math.max(0, m.histNetAvg), Math.max(0, m.netBalance)],
+            backgroundColor: ['#f43f5e', '#3b82f6'],
+            borderRadius: 6,
+            barThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${formatIDR(ctx.raw)}` } }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+
+      document.getElementById('explainPredSavings').textContent = isPredTargetMet
+        ? `Dengan proyeksi tabungan bulanan ${formatIDR(m.histNetAvg)}/bulan, total tabungan ${formatIDR(m.netBalance)} telah memenuhi target ${formatIDR(m.targetSavingsRp)}.`
+        : `Dengan proyeksi tabungan ${formatIDR(m.histNetAvg)}/bulan, total tabungan ${formatIDR(m.netBalance)} masih membutuhkan tambahan ${formatIDR(m.targetSavingsRp - m.netBalance)}.`;
+
+      // 3. Prediksi Sisa Saldo per Metode Bayar + Grand Total
+      const grandEl = document.getElementById('predBalanceGrandText');
+      grandEl.textContent = formatIDR(m.histNetAvg);
 
       const defaultMethods = ['Cash', 'QRIS', 'Transfer'];
       const allMethods = [...new Set([...defaultMethods, ...Object.keys(m.methodMap)])];
@@ -1595,16 +2005,23 @@
         return (info.debit - info.credit) / m.monthCount;
       });
 
+      const predLabels3 = [...allMethods, 'Grand Total'];
+      const predValues3 = [...predMethodVals, m.histNetAvg];
+      const predColors3 = predValues3.map((v, idx) => {
+        if (idx === predValues3.length - 1) return v >= 0 ? '#10b981' : '#e11d48';
+        return v >= 0 ? '#f59e0b' : '#f43f5e';
+      });
+
       upsertChart('chartPredMethodBalance', {
         type: 'bar',
         data: {
-          labels: allMethods,
+          labels: predLabels3,
           datasets: [{
-            label: 'Prediksi Sisa Saldo / Bulan (Historical Avg)',
-            data: predMethodVals,
-            backgroundColor: predMethodVals.map(v => v >= 0 ? '#0d9488' : '#e11d48'),
+            label: 'Prediksi Saldo / Bulan',
+            data: predValues3,
+            backgroundColor: predColors3,
             borderRadius: 6,
-            barThickness: 24
+            barThickness: 20
           }]
         },
         options: {
@@ -1616,7 +2033,7 @@
             tooltip: { callbacks: { label: ctx => ` Prediksi/Bln: ${formatIDR(ctx.raw)}` } }
           },
           scales: {
-            x: { grid: { color: '#f1f5f9' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            x: { grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
             y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
           }
         }
@@ -1625,181 +2042,218 @@
       document.getElementById('predMethodSummaryRow').innerHTML = allMethods.slice(0, 3).map((met, idx) => {
         const v = predMethodVals[idx];
         return `
-          <div class="rounded-lg bg-pink-50/50 p-2 border border-pink-100/80">
-            <p class="text-[11px] font-medium text-slate-500">${met} / Bln</p>
-            <p class="font-bold ${v >= 0 ? 'text-teal-700' : 'text-rose-600'} mt-0.5">${formatIDR(v)}</p>
+          <div class="rounded-lg bg-pink-50/50 p-1.5 border border-pink-100/80">
+            <p class="text-[10px] font-medium text-slate-500">${met} / Bln</p>
+            <p class="font-bold ${v >= 0 ? 'text-teal-700' : 'text-rose-600'} text-[11px]">${formatIDR(v)}</p>
           </div>
         `;
       }).join('');
 
-      // 4. Prediksi Tabungan (Historical Avg)
-      document.getElementById('predTargetPctLbl').textContent = `${m.targetPct}%`;
-      document.getElementById('predSavingBaseVal').textContent = formatIDR(m.histNetAvg);
-      document.getElementById('predSavingTargetVal').textContent = formatIDR(m.histMonthlyTarget);
-      document.getElementById('predSavingSimVal').textContent = formatIDR(m.predMonthlySavingsAfterSim);
+      document.getElementById('explainPredBalance').textContent =
+        `Proyeksi saldo bulanan gabungan sebesar ${formatIDR(m.histNetAvg)}/bulan ditopang terutama oleh ${allMethods[0]} (${formatIDR(predMethodVals[0])}/bulan).`;
 
-      const gapMonthly = m.predMonthlySavingsAfterSim - m.histMonthlyTarget;
-      const gapTextEl = document.getElementById('predSavingGapText');
-      const predBadgeEl = document.getElementById('predSavingsStatusBadge');
+      // 4. Adaptability Batas Pengeluaran & Anomali Harian (1–31)
+      document.getElementById('adaptSafeLimitText').textContent = `${formatIDR(m.safeDailyLimit)}/Hari`;
+      document.getElementById('adaptUclLimitText').textContent = `${formatIDR(m.uclDailyLimit)}/Hari`;
 
-      if (gapMonthly >= 0) {
-        gapTextEl.textContent = `+${formatIDR(gapMonthly)} / bulan`;
-        gapTextEl.className = 'text-emerald-700 font-bold';
-        predBadgeEl.textContent = 'Surplus Target';
-        predBadgeEl.className = 'rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700';
-      } else {
-        gapTextEl.textContent = `-${formatIDR(Math.abs(gapMonthly))} / bulan`;
-        gapTextEl.className = 'text-rose-600 font-bold';
-        predBadgeEl.textContent = 'Di Bawah Target';
-        predBadgeEl.className = 'rounded-full bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-700';
-      }
+      const dayLabels = Array.from({ length: 31 }, (_, i) => `${i + 1}`);
+      const dailyExpSeries = dayLabels.map((_, i) => m.dailyCredit[i + 1]);
+      const pointColors = dailyExpSeries.map(val => {
+        if (val >= m.uclDailyLimit && m.uclDailyLimit > 0) return '#e11d48'; // Anomali Merah
+        if (val > m.safeDailyLimit && val > 0) return '#f59e0b'; // Warning Kuning
+        return '#10b981'; // Normal Hijau
+      });
 
-      upsertChart('chartPredSavingsCompare', {
-        type: 'bar',
+      upsertChart('chartAdaptiveAnomaly', {
+        type: 'line',
         data: {
-          labels: ['Prediksi Tabungan (Hist Avg)', `Target (${m.targetPct}%/Bln)`, 'Proyeksi Setelah Simulasi'],
-          datasets: [{
-            data: [
-              Math.max(0, m.histNetAvg),
-              Math.max(0, m.histMonthlyTarget),
-              Math.max(0, m.predMonthlySavingsAfterSim)
-            ],
-            backgroundColor: ['#10b981', '#ec4899', '#0d9488'],
-            borderRadius: 8,
-            barThickness: 36
-          }]
+          labels: dayLabels,
+          datasets: [
+            {
+              label: 'Pengeluaran Harian',
+              data: dailyExpSeries,
+              borderColor: '#94a3b8',
+              borderWidth: 2,
+              tension: 0.32,
+              pointRadius: 4.5,
+              pointHoverRadius: 6,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5,
+              fill: false
+            },
+            {
+              label: 'Batas Aman Adaptif',
+              data: dayLabels.map(() => m.safeDailyLimit),
+              borderColor: '#f59e0b',
+              borderWidth: 1.8,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'Batas Anomali (UCL +1.5σ)',
+              data: dayLabels.map(() => m.uclDailyLimit),
+              borderColor: '#e11d48',
+              borderWidth: 1.8,
+              borderDash: [3, 4],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${formatIDR(ctx.raw)} / bulan` } }
+            tooltip: {
+              callbacks: {
+                label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}`
+              }
+            }
           },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } }
           }
         }
       });
 
-      // Tabel Ringkasan Bulanan
-      const tbody = document.getElementById('monthlySummaryTableBody');
-      if (m.sortedMonths.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Tidak ada data bulanan pada filter aktif.</td></tr>';
+      const normPct = m.activeDaysCount > 0 ? Math.round((m.normalDays / m.activeDaysCount) * 100) : 100;
+      const adaptPill = document.getElementById('adaptStatusPill');
+      if (m.anomalyDays > 0 || normPct < 60) {
+        adaptPill.textContent = 'Perlu Pengendalian';
+        adaptPill.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800';
       } else {
-        tbody.innerHTML = m.sortedMonths.map(ym => {
-          const d = m.monthlyMap[ym].debit;
-          const c = m.monthlyMap[ym].credit;
-          const s = d - c;
-          const w = m.monthWeights[ym];
-          return `
-            <tr class="hover:bg-pink-50/40">
-              <td class="px-4 py-3 font-semibold text-slate-800">${formatMonthLabel(ym)}</td>
-              <td class="px-4 py-3 text-right font-medium text-pink-700">${formatIDR(d)}</td>
-              <td class="px-4 py-3 text-right font-medium text-rose-600">${formatIDR(c)}</td>
-              <td class="px-4 py-3 text-right font-bold ${s >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatIDR(s)}</td>
-              <td class="px-4 py-3 text-center">
-                ${w ? `<span class="inline-flex items-center rounded-full bg-pink-100 px-2.5 py-0.5 text-[11px] font-bold text-pink-700">Bobot ${w}</span>` : '<span class="text-slate-400">-</span>'}
-              </td>
-            </tr>
-          `;
-        }).join('');
+        adaptPill.textContent = 'Terkendali Baik';
+        adaptPill.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800';
       }
+
+      document.getElementById('adaptStatsMeta').textContent =
+        `CV ${m.cvDailyPct.toFixed(1).replace('.', ',')}% • ${m.activeDaysCount} Hari Aktif (${m.normalDays} Normal, ${m.warningDays} Warning, ${m.anomalyDays} Anomali)`;
+
+      document.getElementById('adaptConclusionNarrative').textContent =
+        `Sebanyak ${m.normalDays} dari ${m.activeDaysCount} hari aktif (${normPct}%) berada pada zona Normal. Puncak pengeluaran terjadi pada ${m.peakDateStr} (${formatIDR(m.peakDateVal)}). Batas aman adaptif dihitung dari WMA harian aktif (${formatIDR(m.safeDailyLimit)}/hari) dengan batas anomali +1,5σ (${formatIDR(m.uclDailyLimit)}/hari). Disarankan menahan pengeluaran harian di bawah ${formatIDR(m.safeDailyLimit)} terutama pada tanggal rawan lonjakan.`;
+
+      // 5. Optimasi Pengeluaran & Tabungan
+      const optGap = m.netSavingsAfterEmergency - m.targetSavingsRp;
+      const isOptAchieved = optGap >= 0;
+
+      document.getElementById('optSummaryInlineText').textContent =
+        `Pangkas ${m.cutPct}% (+${formatIDR(m.simSavedTotal)}) • ${isOptAchieved ? `Surplus +${formatIDR(optGap)}` : `Kurang ${formatIDR(Math.abs(optGap))}`}`;
+      document.getElementById('optSummaryInlineText').className =
+        `mt-1 text-xs font-bold ${isOptAchieved ? 'text-emerald-700' : 'text-rose-600'}`;
+
+      const optStatusEl = document.getElementById('optAchievedStatusText');
+      optStatusEl.textContent = isOptAchieved ? 'Tercapai' : 'Tidak Tercapai';
+      optStatusEl.className = `mt-0.5 block text-sm font-extrabold ${isOptAchieved ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('optAchievedSubText').textContent = isOptAchieved
+        ? `Surplus +${formatIDR(optGap)}`
+        : `Kurang ${formatIDR(Math.abs(optGap))}`;
+
+      document.getElementById('optCatPctNote').textContent = `${m.cutPct}%`;
+
+      // Grafik Kiri Optimasi: Dampak ke Proyeksi Tabungan
+      upsertChart('chartOptSavingsImpact', {
+        type: 'bar',
+        data: {
+          labels: ['Proyeksi Tabungan Awal', 'Proyeksi Total Setelah Optimasi'],
+          datasets: [{
+            data: [Math.max(0, m.netBalance), Math.max(0, m.netSavingsAfterEmergency)],
+            backgroundColor: ['#f472b6', isOptAchieved ? '#10b981' : '#f59e0b'],
+            borderRadius: 6,
+            barThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${formatIDR(ctx.raw)}` } }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 10.5, weight: '600' } } }
+          }
+        }
+      });
+
+      // Grafik Kanan Optimasi: Optimasi Pengeluaran per Kategori (Batas Bulanan setelah dipangkas)
+      const optCatEntries = Object.entries(m.expenseCatMap).sort((a, b) => b[1] - a[1]);
+      const optCatLabels = optCatEntries.length ? optCatEntries.map(e => e[0]) : ['Tidak ada'];
+      const optCatMonthlyLimits = optCatEntries.length
+        ? optCatEntries.map(e => (e[1] / m.monthCount) * (1 - m.cutPct / 100))
+        : [0];
+
+      upsertChart('chartOptCategoryLimits', {
+        type: 'bar',
+        data: {
+          labels: optCatLabels,
+          datasets: [{
+            label: 'Batas Pengeluaran Optimasi / Bln',
+            data: optCatMonthlyLimits,
+            backgroundColor: '#e11d48',
+            borderRadius: 6,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` Batas/Bln: ${formatIDR(ctx.raw)}` } }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
+            y: { grid: { display: false }, ticks: { font: { size: 10.5, weight: '600' } } }
+          }
+        }
+      });
+
+      const totalOptMonthlyLimit = optCatMonthlyLimits.reduce((a, b) => a + b, 0);
+      document.getElementById('explainOptimizationBox').textContent =
+        `Dengan pemangkasan belanja ${m.cutPct}% (+${formatIDR(m.simSavedTotal)}) dan penyisihan dana darurat ${formatIDR(m.emergencyFundRp)}, proyeksi tabungan bersih menjadi ${formatIDR(m.netSavingsAfterEmergency)} dengan batas pengeluaran bulanan optimal ${formatIDR(totalOptMonthlyLimit)}/bulan.`;
+
+      // 6. Kesimpulan Keseluruhan & Rekomendasi BI
+      const healthBadge = document.getElementById('biOverallHealthBadge');
+      if (m.netBalance >= m.targetSavingsRp && m.anomalyDays <= 3) {
+        healthBadge.textContent = 'Status Keuangan: Sehat & Surplus';
+        healthBadge.className = 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800';
+      } else if (m.netBalance >= 0) {
+        healthBadge.textContent = 'Status Keuangan: Surplus Perlu Pengendalian';
+        healthBadge.className = 'rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800';
+      } else {
+        healthBadge.textContent = 'Status Keuangan: Defisit Kritis';
+        healthBadge.className = 'rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800';
+      }
+
+      const topExpCat = optCatEntries[0] ? optCatEntries[0][0] : 'Transportasi';
+      const topExpCatVal = optCatEntries[0] ? optCatEntries[0][1] : 0;
+      const topExpCatShare = m.totalCredit > 0 ? ((topExpCatVal / m.totalCredit) * 100).toFixed(1).replace('.', ',') : '0,0';
+
+      document.getElementById('biConclusionList').innerHTML = `
+        <li><strong>Kinerja Arus Kas:</strong> Total pemasukan ${formatIDR(m.totalDebit)} melampaui pengeluaran ${formatIDR(m.totalCredit)}, menghasilkan sisa saldo ${formatIDR(m.netBalance)} (rasio tabungan ${m.savingsRatio.toFixed(1).replace('.', ',')}%).</li>
+        <li><strong>Akurasi Model Prediksi:</strong> Untuk memproyeksikan pemasukan, metode <strong>${m.bestDebitMethod}</strong> paling akurat (${m.accDebit.toFixed(1).replace('.', ',')}%), sedangkan untuk pengeluaran metode <strong>${m.bestCreditMethod}</strong> memiliki tingkat kesesuaian tertinggi (${m.accCredit.toFixed(1).replace('.', ',')}%).</li>
+        <li><strong>Pola &amp; Risiko Harian:</strong> Terdeteksi <strong>${m.anomalyDays} hari anomali</strong> yang melewati batas UCL ${formatIDR(m.uclDailyLimit)}/hari, dengan puncak belanja pada tanggal ${m.peakDateStr} (${formatIDR(m.peakDateVal)}).</li>
+      `;
+
+      const suggestedCut = Math.max(10, m.cutPct || 10);
+      const potentialExtraSave = m.totalCredit * (suggestedCut / 100);
+      document.getElementById('biRecommendationList').innerHTML = `
+        <li><strong>Pengendalian Pos Utama (${topExpCat}):</strong> Karena ${topExpCat} menyerap ${topExpCatShare}% pengeluaran (${formatIDR(topExpCatVal)}), terapkan pagu belanja mingguan dan pangkas minimal ${suggestedCut}% untuk menambah tabungan sebesar <strong>+${formatIDR(potentialExtraSave)}</strong>.</li>
+        <li><strong>Disiplin Batas Harian Adaptif:</strong> Tetapkan peringatan pengeluaran harian maksimal <strong>${formatIDR(m.safeDailyLimit)}/hari</strong> agar frekuensi hari zona Warning (${m.warningDays} hari) dan Anomali (${m.anomalyDays} hari) berkurang signifikan.</li>
+        <li><strong>Alokasi Otomatis &amp; Saldo Digital:</strong> Sisihkan minimal <strong>${formatIDR(Math.max(m.targetSavingsRp / m.monthCount, 0))}/bulan</strong> di awal periode pemasukan serta lakukan top-up terukur pada saluran defisit (seperti QRIS) agar arus kas tiap metode tetap seimbang.</li>
+      `;
     }
 
     // =========================================================================
     // 10. DYNAMIC EXCEL (.XLSX/.XLS) & CSV UPLOAD PARSER
-    // =========================================================================
-    // 10. RENDER TAB 3: TRANSACTION DATA TABLE & CSV EXPORT
-    // =========================================================================
-    function renderTransactionTable() {
-      const tbody = document.getElementById('transactionTableBody');
-      if (!tbody) return;
-
-      const query = (document.getElementById('tableSearchInput')?.value || '').trim().toLowerCase();
-
-      let rows = filteredTransactions.filter(r => {
-        if (!query) return true;
-        return (
-          (r.Tanggal || '').toLowerCase().includes(query) ||
-          (r.Kategori || '').toLowerCase().includes(query) ||
-          (r['Tipe Transaksi'] || '').toLowerCase().includes(query) ||
-          (r['Metode Bayar'] || '').toLowerCase().includes(query) ||
-          (r.Keterangan || '').toLowerCase().includes(query)
-        );
-      });
-
-      rows.sort((a, b) => {
-        const k = sortState.key;
-        let valA = a[k];
-        let valB = b[k];
-        if (k === 'Nominal') {
-          valA = Number(valA) || 0;
-          valB = Number(valB) || 0;
-        } else {
-          valA = String(valA || '').toLowerCase();
-          valB = String(valB || '').toLowerCase();
-        }
-        if (valA < valB) return sortState.asc ? -1 : 1;
-        if (valA > valB) return sortState.asc ? 1 : -1;
-        return 0;
-      });
-
-      if (rows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada transaksi yang cocok dengan pencarian/filter.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = rows.map((r, i) => {
-        const isDebit = r['Tipe Transaksi'] === 'Pemasukan';
-        const badgeCls = isDebit
-          ? 'bg-emerald-100 text-emerald-700'
-          : 'bg-rose-100 text-rose-700';
-        const badgeLabel = isDebit ? 'Pemasukan (Debit)' : 'Pengeluaran (Kredit)';
-
-        return `
-          <tr class="hover:bg-slate-50/90 transition-colors">
-            <td class="px-4 py-2.5 text-slate-400">${i + 1}</td>
-            <td class="px-4 py-2.5 font-medium text-slate-700 whitespace-nowrap">${r.Tanggal}</td>
-            <td class="px-4 py-2.5 text-slate-700">${r.Kategori}</td>
-            <td class="px-4 py-2.5 whitespace-nowrap">
-              <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}">${badgeLabel}</span>
-            </td>
-            <td class="px-4 py-2.5 text-slate-600">${r['Metode Bayar']}</td>
-            <td class="px-4 py-2.5 text-slate-700">${r.Keterangan}</td>
-            <td class="px-4 py-2.5 text-right font-bold ${isDebit ? 'text-emerald-700' : 'text-slate-800'} whitespace-nowrap">${formatIDR(r.Nominal)}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function exportFilteredCSV() {
-      if (!filteredTransactions.length) {
-        showToast('Tidak ada data', 'Tidak ada baris transaksi untuk diekspor.', true);
-        return;
-      }
-      const headers = ['Tanggal', 'Kategori', 'Tipe Transaksi', 'Metode Bayar', 'Keterangan', 'Nominal'];
-      const csvRows = [
-        headers.join(','),
-        ...filteredTransactions.map(r =>
-          headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(',')
-        )
-      ];
-      const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'dompet_digital_filtered.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Export CSV Berhasil', `${filteredTransactions.length} baris transaksi berhasil diunduh.`);
-    }
-
-    // =========================================================================
-    // 11. DYNAMIC EXCEL (.XLSX/.XLS) & CSV UPLOAD PARSER
     // =========================================================================
     function normalizeDateValue(rawVal) {
       if (!rawVal) return '';
@@ -1890,6 +2344,7 @@
           }
 
           rawTransactions = cleaned;
+          userManuallyEditedTargetRp = false;
           const months = [...new Set(rawTransactions.map(r => r.Tanggal.slice(0, 7)))].sort();
 
           document.getElementById('datasetBadge').textContent = `File: ${file.name} (${cleaned.length} Transaksi)`;
@@ -1915,6 +2370,7 @@
 
     function resetToDefaultData() {
       rawTransactions = [...DEFAULT_TRANSACTIONS];
+      userManuallyEditedTargetRp = false;
       document.getElementById('fileInput').value = '';
       document.getElementById('datasetBadge').textContent = 'Dataset Bawaan (136 Transaksi)';
       document.getElementById('datasetSubtitle').textContent = 'Periode: September 2026 – November 2026 • 3 Bulan Aktif';
@@ -1929,7 +2385,7 @@
     }
 
     // =========================================================================
-    // 12. SAFE INITIALIZATION (TANPA BLOKIR RENDER JIKA CDN LAMBAT)
+    // 11. SAFE INITIALIZATION
     // =========================================================================
     function initDashboardApp() {
       try {
