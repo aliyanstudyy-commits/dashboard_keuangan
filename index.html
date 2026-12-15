@@ -546,6 +546,130 @@
     <!-- ===================================================================== -->
     <section id="tab2" class="hidden space-y-5">
 
+      <!-- BAGIAN 0 (BARU): ADAPTIVE BUDGET ALERT & EARLY WARNING ENGINE -->
+      <div class="card-panel p-5 bg-gradient-to-br from-white via-pink-50/50 to-rose-50/60 border-pink-300/90 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-pink-200/70 pb-3.5">
+          <div class="flex items-start gap-3">
+            <div id="abaHeaderIconBox" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 font-extrabold text-sm shadow-sm">
+              ⚠
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-extrabold text-slate-900">Adaptive Budget Alert (Early Warning System)</h3>
+                <span id="abaGlobalStatusBadge" class="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-800 border border-amber-300">
+                  WARNING • BURN RATE 83,9%
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Sistem peringatan dini adaptif yang memantau laju pengeluaran (*burn rate*), pagu kategori dinamis, dan lonjakan harian secara *real-time*
+              </p>
+            </div>
+          </div>
+
+          <!-- Tombol Cepat Skenario UAS (-15% Pemasukan) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnQuickShock15" onclick="toggleUasShockScenario()" class="rounded-xl border border-pink-300 bg-white px-3 py-1.5 text-xs font-bold text-pink-700 hover:bg-pink-100/70 transition shadow-sm">
+              Simulasi UAS: Pemasukan -15%
+            </button>
+            <button type="button" onclick="resetAdaptiveAlertControls()" class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">
+              Reset Alert
+            </button>
+          </div>
+        </div>
+
+        <!-- Kontrol Ambang Adaptif & Indikator Utama (4 Kolom) -->
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <!-- Kontrol 1: Ambang Peringatan Bulanan (%) -->
+          <div class="rounded-xl border border-pink-200/80 bg-white p-3">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="abaWarnThresholdSlider" class="font-bold text-slate-700">Ambang Peringatan</label>
+              <span id="abaWarnThresholdBadge" class="rounded-md bg-pink-100 px-2 py-0.5 font-extrabold text-pink-700">80%</span>
+            </div>
+            <input id="abaWarnThresholdSlider" type="range" min="50" max="100" step="5" value="80" oninput="onAdaptiveAlertChange()" class="w-full" />
+            <p class="mt-1.5 text-[11px] text-slate-500">
+              Pagu Aman Bulanan: <strong id="abaMonthlyCeilingText" class="text-slate-800">Rp631.733</strong>
+            </p>
+          </div>
+
+          <!-- Kontrol 2: Simulasi Penurunan Pemasukan (%) -->
+          <div class="rounded-xl border border-pink-200/80 bg-white p-3">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <label for="abaIncomeDropSlider" class="font-bold text-slate-700">Tekanan Pemasukan</label>
+              <span id="abaIncomeDropBadge" class="rounded-md bg-rose-100 px-2 py-0.5 font-extrabold text-rose-700">0%</span>
+            </div>
+            <input id="abaIncomeDropSlider" type="range" min="0" max="40" step="5" value="0" oninput="onAdaptiveAlertChange()" class="w-full" />
+            <p class="mt-1.5 text-[11px] text-slate-500">
+              Proyeksi Debit Efektif: <strong id="abaAdjustedIncomeText" class="text-slate-800">Rp789.667/bln</strong>
+            </p>
+          </div>
+
+          <!-- Metrik 3: Rasio Serapan Anggaran (Burn Rate) -->
+          <div class="rounded-xl border border-pink-200/80 bg-white p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Burn Rate Bulanan</span>
+              <span id="abaBurnStatusTag" class="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Waspada</span>
+            </div>
+            <div class="my-1">
+              <strong id="abaBurnRatePctText" class="text-xl font-extrabold text-amber-600">83,9%</strong>
+              <span class="text-[11px] text-slate-500 block">Kredit vs Debit Efektif</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-pink-100 overflow-hidden">
+              <div id="abaBurnRateBar" class="h-full rounded-full bg-amber-500 transition-all duration-300" style="width: 83.9%"></div>
+            </div>
+          </div>
+
+          <!-- Metrik 4: Sisa Ruang Anggaran Aman -->
+          <div class="rounded-xl border border-pink-200/80 bg-white p-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Buffer Anggaran Aman</span>
+              <span id="abaBufferTag" class="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">Melewati Pagu</span>
+            </div>
+            <div class="my-1">
+              <strong id="abaSafeBufferVal" class="text-xl font-extrabold text-rose-600">-Rp30.933</strong>
+              <span id="abaSafeBufferSub" class="text-[11px] text-slate-500 block">Selisih pagu aman vs pengeluaran/bln</span>
+            </div>
+            <p id="abaSuggestedActionMini" class="text-[10.5px] font-semibold text-pink-700">
+              Saran: Efisiensi minimal Rp30.933/bln
+            </p>
+          </div>
+        </div>
+
+        <!-- Baris Bawah Adaptive Budget Alert: Pagu Adaptif per Kategori (Kiri) + Feed Peringatan Dini (Kanan) -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <!-- Kiri (7 kolom): Pemantauan Pagu Adaptif per Kategori -->
+          <div class="lg:col-span-7 rounded-xl border border-pink-200/80 bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-pink-800">Pemantauan Pagu Anggaran Adaptif per Kategori</h4>
+                <p class="text-[11px] text-slate-400">Perbandingan rata-rata pengeluaran bulanan kategori terhadap pagu adaptif teralokasi</p>
+              </div>
+              <span class="text-[10.5px] font-semibold text-slate-500">Basis: <span id="abaCatBasisLabel">Pemasukan Normal</span></span>
+            </div>
+
+            <div id="abaCategoryAlertGrid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <!-- Diisi otomatis oleh JS -->
+            </div>
+          </div>
+
+          <!-- Kanan (5 kolom): Notifikasi Peringatan Dini & Aksi Otomatis -->
+          <div class="lg:col-span-5 rounded-xl border border-pink-200/80 bg-white p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-700">Notifikasi Early Warning &amp; Rekomendasi Aksi</h4>
+                <span id="abaAlertCountBadge" class="rounded-full bg-rose-100 px-2 py-0.5 text-[10.5px] font-bold text-rose-700">3 Alert Aktif</span>
+              </div>
+              <div id="abaNotificationsFeed" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                <!-- Diisi otomatis oleh JS -->
+              </div>
+            </div>
+
+            <div class="mt-3 border-t border-pink-100 pt-2 text-[11px] text-slate-500">
+              Aturan aktif: memantau <em>burn rate</em> bulanan, dominasi kategori, dan lonjakan harian &ge; UCL (+1,5&sigma;).
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- BAGIAN 1: EVALUASI DEBIT | EVALUASI KREDIT | METODE PALING RELEVAN -->
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <!-- Evaluasi Debit (4 kolom) -->
@@ -1172,162 +1296,60 @@
       applyAllFiltersAndRender();
     }
 
+    function onAdaptiveAlertChange() {
+      const warnPct = Number(document.getElementById('abaWarnThresholdSlider')?.value) || 80;
+      const dropPct = Number(document.getElementById('abaIncomeDropSlider')?.value) || 0;
+      const warnBadge = document.getElementById('abaWarnThresholdBadge');
+      const dropBadge = document.getElementById('abaIncomeDropBadge');
+      if (warnBadge) warnBadge.textContent = `${warnPct}%`;
+      if (dropBadge) dropBadge.textContent = dropPct > 0 ? `-${dropPct}%` : '0%';
+
+      const shockBtn = document.getElementById('btnQuickShock15');
+      if (shockBtn) {
+        if (dropPct === 15) {
+          shockBtn.className = 'rounded-xl bg-pink-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition';
+          shockBtn.textContent = 'Skenario UAS -15% Aktif ✓';
+        } else {
+          shockBtn.className = 'rounded-xl border border-pink-300 bg-white px-3 py-1.5 text-xs font-bold text-pink-700 hover:bg-pink-100/70 transition shadow-sm';
+          shockBtn.textContent = 'Simulasi UAS: Pemasukan -15%';
+        }
+      }
+      applyAllFiltersAndRender();
+    }
+
+    function toggleUasShockScenario() {
+      const slider = document.getElementById('abaIncomeDropSlider');
+      if (!slider) return;
+      slider.value = Number(slider.value) === 15 ? 0 : 15;
+      onAdaptiveAlertChange();
+    }
+
+    function resetAdaptiveAlertControls() {
+      const warnSlider = document.getElementById('abaWarnThresholdSlider');
+      const dropSlider = document.getElementById('abaIncomeDropSlider');
+      if (warnSlider) warnSlider.value = 80;
+      if (dropSlider) dropSlider.value = 0;
+      onAdaptiveAlertChange();
+    }
+
     // =========================================================================
     // 5. CORE BI ANALYTICS ENGINE (HA, WMA, ADAPTABILITY UCL, OPTIMASI)
     // =========================================================================
     function computeMetrics(rows) {
-      let totalDebit = 0;
-      let totalCredit = 0;
-      let debitCount = 0;
-      let creditCount = 0;
-
-      const methodMap = {};
-      const expenseCatMap = {};
-      const incomeCatMap = {};
-      const dailyDebit = new Array(32).fill(0);
-      const dailyCredit = new Array(32).fill(0);
-      const monthlyMap = {};
-      const activeExpenseByDate = {}; // { '2026-09-01': totalCreditThatDate }
-
-      rows.forEach(r => {
-        const amt = Number(r.Nominal) || 0;
-        const isDebit = r['Tipe Transaksi'] === 'Pemasukan';
-        const method = r['Metode Bayar'] || 'Lainnya';
-        const cat = r.Kategori || 'Lainnya';
-        const dateStr = r.Tanggal || '';
-        const ym = dateStr.slice(0, 7);
-        const dayNum = parseInt(dateStr.split('-')[2], 10);
-
-        if (!methodMap[method]) methodMap[method] = { debit: 0, credit: 0, count: 0, totalVolume: 0 };
-        methodMap[method].count += 1;
-        methodMap[method].totalVolume += amt;
-
-        if (ym && !monthlyMap[ym]) monthlyMap[ym] = { debit: 0, credit: 0 };
-
-        if (isDebit) {
-          totalDebit += amt;
-          debitCount += 1;
-          methodMap[method].debit += amt;
-          incomeCatMap[cat] = (incomeCatMap[cat] || 0) + amt;
-          if (dayNum >= 1 && dayNum <= 31) dailyDebit[dayNum] += amt;
-          if (ym) monthlyMap[ym].debit += amt;
-        } else {
-          totalCredit += amt;
-          creditCount += 1;
-          methodMap[method].credit += amt;
-          expenseCatMap[cat] = (expenseCatMap[cat] || 0) + amt;
-          if (dayNum >= 1 && dayNum <= 31) dailyCredit[dayNum] += amt;
-          if (ym) monthlyMap[ym].credit += amt;
-          if (dateStr) {
-            activeExpenseByDate[dateStr] = (activeExpenseByDate[dateStr] || 0) + amt;
-          }
-        }
-      });
-
-      const netBalance = totalDebit - totalCredit;
-      const savingsRatio = totalDebit > 0 ? (netBalance / totalDebit) * 100 : 0;
-
-      // Urutkan bulan kronologis
-      const sortedMonths = Object.keys(monthlyMap).sort();
-      const monthCount = Math.max(sortedMonths.length, 1);
-
-      // Historical Average (HA)
-      const histDebitAvg = totalDebit / monthCount;
-      const histCreditAvg = totalCredit / monthCount;
-      const histNetAvg = netBalance / monthCount;
-
-      // Weighted Moving Average (WMA 3 bulan terakhir bobot 1 : 2 : 3)
-      const recentMonths = sortedMonths.slice(-3);
-      let weightSum = 0;
-      let weightedDebitSum = 0;
-      let weightedCreditSum = 0;
-      recentMonths.forEach((ym, idx) => {
-        const w = idx + 1;
-        weightSum += w;
-        weightedDebitSum += monthlyMap[ym].debit * w;
-        weightedCreditSum += monthlyMap[ym].credit * w;
-      });
-      const wmaDebit = weightSum > 0 ? weightedDebitSum / weightSum : 0;
-      const wmaCredit = weightSum > 0 ? weightedCreditSum / weightSum : 0;
-
-      // Evaluasi terhadap Aktual Bulan Terakhir
-      const lastMonthKey = sortedMonths[sortedMonths.length - 1] || '';
-      const lastMonthLabel = formatMonthLabel(lastMonthKey);
-      const actualLastDebit = lastMonthKey ? monthlyMap[lastMonthKey].debit : 0;
-      const actualLastCredit = lastMonthKey ? monthlyMap[lastMonthKey].credit : 0;
-
-      const diffDebitHA = Math.abs(actualLastDebit - histDebitAvg);
-      const diffDebitWMA = Math.abs(actualLastDebit - wmaDebit);
-      const bestDebitMethod = diffDebitWMA <= diffDebitHA ? 'Weighted Moving Average' : 'Historical Average';
-      const bestDebitShort = diffDebitWMA <= diffDebitHA ? 'WMA' : 'HA';
-      const bestDebitDiff = Math.min(diffDebitHA, diffDebitWMA);
-      const accDebit = actualLastDebit > 0 ? Math.max(0, (1 - bestDebitDiff / actualLastDebit) * 100) : 100;
-
-      const diffCreditHA = Math.abs(actualLastCredit - histCreditAvg);
-      const diffCreditWMA = Math.abs(actualLastCredit - wmaCredit);
-      const bestCreditMethod = diffCreditWMA <= diffCreditHA ? 'Weighted Moving Average' : 'Historical Average';
-      const bestCreditShort = diffCreditWMA <= diffCreditHA ? 'WMA' : 'HA';
-      const bestCreditDiff = Math.min(diffCreditHA, diffCreditWMA);
-      const accCredit = actualLastCredit > 0 ? Math.max(0, (1 - bestCreditDiff / actualLastCredit) * 100) : 100;
-
-      // Adaptability Batas Pengeluaran & Anomali Harian (berbasis Hari Aktif Pengeluaran)
-      const sortedExpDates = Object.keys(activeExpenseByDate).sort();
-      const activeDayVals = sortedExpDates.map(d => activeExpenseByDate[d]);
-      const activeDaysCount = activeDayVals.length;
-
-      // Batas Aman Adaptif = WMA 3 hari aktif terakhir (bobot 1:2:3) atau rata-rata harian aktif
-      let safeDailyLimit = 0;
-      if (activeDaysCount > 0) {
-        const tailDays = activeDayVals.slice(-3);
-        let dw = 0, dsum = 0;
-        tailDays.forEach((v, i) => {
-          const w = i + 1;
-          dw += w;
-          dsum += v * w;
-        });
-        safeDailyLimit = dsum / dw;
-      }
-
-      // Mean, Std Dev, UCL (+1.5 SD), & CV%
-      const meanDailyActive = activeDaysCount > 0
-        ? activeDayVals.reduce((a, b) => a + b, 0) / activeDaysCount
-        : 0;
-      const varianceDaily = activeDaysCount > 1
-        ? activeDayVals.reduce((acc, v) => acc + Math.pow(v - meanDailyActive, 2), 0) / (activeDaysCount - 1)
-        : 0;
-      const sdDaily = Math.sqrt(varianceDaily);
-      const uclDailyLimit = meanDailyActive + 1.5 * sdDaily;
-      const cvDailyPct = meanDailyActive > 0 ? (sdDaily / meanDailyActive) * 100 : 0;
-
-      let normalDays = 0, warningDays = 0, anomalyDays = 0;
-      let peakDateStr = '-', peakDateVal = 0;
-      sortedExpDates.forEach(d => {
-        const val = activeExpenseByDate[d];
-        if (val > peakDateVal) {
-          peakDateVal = val;
-          peakDateStr = d;
-        }
-        if (val >= uclDailyLimit && uclDailyLimit > 0) anomalyDays += 1;
-        else if (val > safeDailyLimit) warningDays += 1;
-        else normalDays += 1;
-      });
-
-      // Parameter Simulasi & Optimasi
-      const targetPct = Number(document.getElementById('simTargetSlider').value) || 10;
-      const cutPct = Number(document.getElementById('simCutSlider').value) || 0;
-      const defaultTargetRp = Math.round(totalDebit * (targetPct / 100));
-
-      const optTargetInput = document.getElementById('optTargetRpInput');
-      if (optTargetInput && !userManuallyEditedTargetRp) {
-        optTargetInput.value = defaultTargetRp;
-      }
-      const targetSavingsRp = optTargetInput ? (Number(optTargetInput.value) || 0) : defaultTargetRp;
-      const emergencyFundRp = Number(document.getElementById('optEmergencyInput')?.value) || 0;
-
-      const simSavedTotal = totalCredit * (cutPct / 100);
-      const simSavedMonthly = histCreditAvg * (cutPct / 100);
+// ... existing code ... -->
       const effectiveSavingsTotal = netBalance + simSavedTotal;
       const netSavingsAfterEmergency = effectiveSavingsTotal - emergencyFundRp;
+
+      // Parameter Adaptive Budget Alert (Early Warning System)
+      const abaWarnPct = Number(document.getElementById('abaWarnThresholdSlider')?.value) || 80;
+      const abaIncomeDropPct = Number(document.getElementById('abaIncomeDropSlider')?.value) || 0;
+      const adjustedMonthlyIncome = histDebitAvg * (1 - abaIncomeDropPct / 100);
+      const effectiveMonthlyCredit = histCreditAvg * (1 - cutPct / 100);
+      const adaptiveMonthlyCeiling = adjustedMonthlyIncome * (abaWarnPct / 100);
+      const monthlyBurnRatePct = adjustedMonthlyIncome > 0
+        ? (effectiveMonthlyCredit / adjustedMonthlyIncome) * 100
+        : (effectiveMonthlyCredit > 0 ? 100 : 0);
+      const safeBudgetBuffer = adaptiveMonthlyCeiling - effectiveMonthlyCredit;
 
       return {
         totalDebit, totalCredit, debitCount, creditCount, netBalance, savingsRatio,
@@ -1340,910 +1362,26 @@
         activeDaysCount, safeDailyLimit, uclDailyLimit, cvDailyPct,
         normalDays, warningDays, anomalyDays, peakDateStr, peakDateVal,
         targetPct, cutPct, targetSavingsRp, emergencyFundRp,
-        simSavedTotal, simSavedMonthly, effectiveSavingsTotal, netSavingsAfterEmergency
+        simSavedTotal, simSavedMonthly, effectiveSavingsTotal, netSavingsAfterEmergency,
+        abaWarnPct, abaIncomeDropPct, adjustedMonthlyIncome, effectiveMonthlyCredit,
+        adaptiveMonthlyCeiling, monthlyBurnRatePct, safeBudgetBuffer
       };
     }
 
     // =========================================================================
     // 6. SAFE CHART RENDER HELPER
     // =========================================================================
-    function upsertChart(id, config) {
-      try {
-        if (typeof window.Chart === 'undefined') return;
-        const canvas = document.getElementById(id);
-        if (!canvas) return;
-        if (charts[id]) {
-          charts[id].destroy();
-        }
-        charts[id] = new window.Chart(canvas.getContext('2d'), config);
-      } catch (err) {
-        console.warn(`Chart render skipped (${id}):`, err);
-      }
-    }
-
-    // =========================================================================
-    // 7. MAIN RENDER PIPELINE
-    // =========================================================================
-    function applyAllFiltersAndRender() {
-      try {
-        const fMonth = document.getElementById('filterMonth').value;
-        const fType = document.getElementById('filterType').value;
-        const fMethod = document.getElementById('filterMethod').value;
-        const fCategory = document.getElementById('filterCategory').value;
-
-        filteredTransactions = rawTransactions.filter(row => {
-          if (fMonth !== 'ALL' && !row.Tanggal.startsWith(fMonth)) return false;
-          if (fType !== 'ALL' && row['Tipe Transaksi'] !== fType) return false;
-          if (fMethod !== 'ALL' && row['Metode Bayar'] !== fMethod) return false;
-          if (fCategory !== 'ALL' && row.Kategori !== fCategory) return false;
-          return true;
-        });
-
-        const m = computeMetrics(filteredTransactions);
-
-        // Update Filter & Top Simulation Mini Badges
-        document.getElementById('filteredRowCount').textContent = filteredTransactions.length;
-        document.getElementById('totalRowCount').textContent = rawTransactions.length;
-        document.getElementById('activeMonthCount').textContent = `${m.sortedMonths.length} Bulan`;
-
-        document.getElementById('simTargetValMini').textContent = formatIDR(m.targetSavingsRp);
-        const topSimOk = m.effectiveSavingsTotal >= m.targetSavingsRp;
-        const simMiniEl = document.getElementById('simTargetStatusMini');
-        simMiniEl.textContent = topSimOk ? 'Tercapai' : 'Belum Tercapai';
-        simMiniEl.className = topSimOk ? 'text-emerald-600 font-semibold' : 'text-rose-600 font-semibold';
-
-        document.getElementById('simCutTotalSavedMini').textContent = formatIDR(m.simSavedTotal);
-        document.getElementById('simCutMonthlySavedMini').textContent = formatIDR(m.simSavedMonthly);
-
-        renderDashboard1(m);
-        renderDashboard2(m);
-      } catch (err) {
-        console.error('Render error:', err);
-      }
-    }
-
-    // =========================================================================
-    // 8. RENDER DASHBOARD 1 — RINGKASAN KEUANGAN + PENJELASAN DINAMIS
-    // =========================================================================
-    function renderDashboard1(m) {
-      // 1. KPI Cards + Penjelasan Singkat
-      document.getElementById('kpiTotalDebit').textContent = formatIDR(m.totalDebit);
-      document.getElementById('kpiDebitSub').textContent = `${m.debitCount} transaksi masuk terfilter`;
-      document.getElementById('kpiDebitExplain').textContent =
-        `Rata-rata pemasukan ${formatIDR(m.histDebitAvg)}/bulan dari ${m.sortedMonths.length} bulan aktif.`;
-
-      document.getElementById('kpiTotalCredit').textContent = formatIDR(m.totalCredit);
-      document.getElementById('kpiCreditSub').textContent = `${m.creditCount} transaksi keluar terfilter`;
-      const spendShare = m.totalDebit > 0 ? ((m.totalCredit / m.totalDebit) * 100).toFixed(1).replace('.', ',') : '0,0';
-      document.getElementById('kpiCreditExplain').textContent =
-        `Menyerap ${spendShare}% dari total pemasukan periode berjalan.`;
-
-      const balEl = document.getElementById('kpiNetBalance');
-      balEl.textContent = formatIDR(m.netBalance);
-      balEl.className = `mt-1.5 text-2xl font-extrabold ${m.netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-      document.getElementById('kpiBalanceExplain').textContent = m.netBalance >= 0
-        ? `Arus kas surplus positif sebesar ${formatIDR(m.histNetAvg)}/bulan.`
-        : `Arus kas defisit ${formatIDR(Math.abs(m.histNetAvg))}/bulan; perlu pengendalian belanja.`;
-
-      const ratioEl = document.getElementById('kpiSavingsRatio');
-      ratioEl.textContent = `${m.savingsRatio.toFixed(2).replace('.', ',')}%`;
-      ratioEl.className = `mt-1.5 text-2xl font-extrabold ${m.savingsRatio >= m.targetPct ? 'text-teal-600' : 'text-amber-600'}`;
-      const gapPct = (m.savingsRatio - m.targetPct).toFixed(2).replace('.', ',');
-      document.getElementById('kpiRatioExplain').textContent = m.savingsRatio >= m.targetPct
-        ? `Melampaui target tabungan ${m.targetPct}% dengan selisih +${gapPct}%.`
-        : `Masih di bawah target tabungan ${m.targetPct}% (selisih ${gapPct}%).`;
-
-      // 2. Rincian Sisa Saldo (Cash, QRIS, Transfer + Grand Total)
-      const defaultMethods = ['Cash', 'QRIS', 'Transfer'];
-      const allMethods = [...new Set([...defaultMethods, ...Object.keys(m.methodMap)])];
-      const methodBalances = allMethods.map(met => {
-        const info = m.methodMap[met] || { debit: 0, credit: 0 };
-        return info.debit - info.credit;
-      });
-
-      const chartLabels2 = [...allMethods, 'Grand Total'];
-      const chartValues2 = [...methodBalances, m.netBalance];
-      const chartColors2 = chartValues2.map((v, idx) => {
-        if (idx === chartValues2.length - 1) return v >= 0 ? '#10b981' : '#e11d48';
-        return v >= 0 ? '#ec4899' : '#fb7185';
-      });
-
-      upsertChart('chartBalanceByMethod', {
-        type: 'bar',
-        data: {
-          labels: chartLabels2,
-          datasets: [{
-            label: 'Sisa Saldo (Rp)',
-            data: chartValues2,
-            backgroundColor: chartColors2,
-            borderRadius: 6,
-            barThickness: 20
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` Saldo: ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            x: { grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
-          }
-        }
-      });
-
-      document.getElementById('methodBalanceList').innerHTML = allMethods.slice(0, 3).map((met, i) => {
-        const val = methodBalances[i];
-        return `
-          <div class="rounded-lg bg-pink-50/50 p-1.5 border border-pink-100/80">
-            <p class="text-[10px] font-medium text-slate-500">${met}</p>
-            <p class="font-bold ${val >= 0 ? 'text-emerald-600' : 'text-rose-600'} text-[11px]">${formatIDR(val)}</p>
-          </div>
-        `;
-      }).join('');
-
-      const bestMethodIdx = methodBalances.indexOf(Math.max(...methodBalances));
-      const worstMethodIdx = methodBalances.indexOf(Math.min(...methodBalances));
-      document.getElementById('explainBalanceMethod').textContent =
-        `Saldo tertinggi pada ${allMethods[bestMethodIdx]} (${formatIDR(methodBalances[bestMethodIdx])}), sedangkan ${allMethods[worstMethodIdx]} berada di ${formatIDR(methodBalances[worstMethodIdx])} dengan Grand Total ${formatIDR(m.netBalance)}.`;
-
-      // 3. Target Tabungan (Bar Bulanan + Grand Total vs Garis Putus-Putus Target)
-      document.getElementById('targetPctDisplay').textContent = `${m.targetPct}%`;
-      document.getElementById('targetPctText2').textContent = `${m.targetPct}%`;
-      document.getElementById('targetNominalText').textContent = formatIDR(m.targetSavingsRp);
-      document.getElementById('actualPlusSimText').textContent = formatIDR(m.effectiveSavingsTotal);
-
-      const diffTarget = m.effectiveSavingsTotal - m.targetSavingsRp;
-      const pctAchieved = m.targetSavingsRp > 0 ? (m.effectiveSavingsTotal / m.targetSavingsRp) * 100 : 100;
-      const barWidth = Math.max(0, Math.min(100, pctAchieved));
-
-      const statusBadge = document.getElementById('targetStatusBadge');
-      const progBar = document.getElementById('targetProgressBar');
-      const varText = document.getElementById('targetVarianceText');
-
-      if (diffTarget >= 0) {
-        statusBadge.textContent = 'TERCAPAI';
-        statusBadge.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700';
-        progBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
-        varText.textContent = `Surplus +${formatIDR(diffTarget)}`;
-        varText.className = 'text-emerald-700 font-semibold';
-      } else {
-        statusBadge.textContent = 'BELUM TERCAPAI';
-        statusBadge.className = 'rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700';
-        progBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-300';
-        varText.textContent = `Kurang ${formatIDR(Math.abs(diffTarget))}`;
-        varText.className = 'text-rose-600 font-semibold';
-      }
-      progBar.style.width = `${barWidth}%`;
-      document.getElementById('targetAchievementPct').textContent = `${pctAchieved.toFixed(1).replace('.', ',')}% dari target`;
-
-      const monthShortLabels = m.sortedMonths.map(ym => MONTH_NAMES_ID[ym.split('-')[1]] || ym);
-      const monthlySavingsVals = m.sortedMonths.map(ym => m.monthlyMap[ym].debit - m.monthlyMap[ym].credit);
-      const targetBarLabels = [...monthShortLabels, 'Grand Total'];
-      const targetBarValues = [...monthlySavingsVals, m.effectiveSavingsTotal];
-      const targetLineValues = targetBarLabels.map(() => m.targetSavingsRp);
-
-      upsertChart('chartTargetSavings', {
-        type: 'bar',
-        data: {
-          labels: targetBarLabels,
-          datasets: [
-            {
-              type: 'line',
-              label: `Target (${formatIDR(m.targetSavingsRp)})`,
-              data: targetLineValues,
-              borderColor: '#10b981',
-              borderWidth: 2,
-              borderDash: [5, 5],
-              pointRadius: 0,
-              fill: false,
-              order: 1
-            },
-            {
-              type: 'bar',
-              label: 'Tabungan (Rp)',
-              data: targetBarValues,
-              backgroundColor: targetBarValues.map((v, i) =>
-                i === targetBarValues.length - 1
-                  ? (v >= m.targetSavingsRp ? '#10b981' : '#f59e0b')
-                  : '#fb7185'
-              ),
-              borderRadius: 6,
-              barThickness: 26,
-              order: 2
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
-          }
-        }
-      });
-
-      document.getElementById('explainTargetSavings').textContent = diffTarget >= 0
-        ? `Tabungan efektif ${formatIDR(m.effectiveSavingsTotal)} melampaui garis target ${formatIDR(m.targetSavingsRp)} (+${formatIDR(diffTarget)}).`
-        : `Tabungan efektif ${formatIDR(m.effectiveSavingsTotal)} masih kurang ${formatIDR(Math.abs(diffTarget))} dari garis target ${formatIDR(m.targetSavingsRp)}.`;
-
-      // 4. Tren Transaksi Harian (Day 1–31)
-      const dayLabels = Array.from({ length: 31 }, (_, i) => `${i + 1}`);
-      let peakDebitDay = 1, peakDebitVal = 0;
-      let peakCreditDay = 1, peakCreditVal = 0;
-      for (let d = 1; d <= 31; d++) {
-        if (m.dailyDebit[d] > peakDebitVal) { peakDebitVal = m.dailyDebit[d]; peakDebitDay = d; }
-        if (m.dailyCredit[d] > peakCreditVal) { peakCreditVal = m.dailyCredit[d]; peakCreditDay = d; }
-      }
-      document.getElementById('peakDebitLabel').textContent = `Tgl ${peakDebitDay} (${formatIDR(peakDebitVal)})`;
-      document.getElementById('peakCreditLabel').textContent = `Tgl ${peakCreditDay} (${formatIDR(peakCreditVal)})`;
-
-      upsertChart('chartDailyTrend', {
-        type: 'line',
-        data: {
-          labels: dayLabels,
-          datasets: [
-            {
-              label: 'Debit',
-              data: dayLabels.map((_, i) => m.dailyDebit[i + 1]),
-              borderColor: '#db2777',
-              backgroundColor: 'rgba(219, 39, 119, 0.1)',
-              borderWidth: 2,
-              tension: 0.3,
-              fill: true,
-              pointRadius: 1.8
-            },
-            {
-              label: 'Kredit',
-              data: dayLabels.map((_, i) => m.dailyCredit[i + 1]),
-              borderColor: '#fb7185',
-              backgroundColor: 'rgba(251, 113, 133, 0.08)',
-              borderWidth: 2,
-              tension: 0.3,
-              fill: true,
-              pointRadius: 1.8
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 9 }, maxTicksLimit: 16 } },
-            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } }
-          }
-        }
-      });
-
-      document.getElementById('explainDailyTrend').textContent =
-        `Pemasukan memuncak pada tanggal ${peakDebitDay} (${formatIDR(peakDebitVal)}), sedangkan pengeluaran tertinggi tercatat pada tanggal ${peakCreditDay} (${formatIDR(peakCreditVal)}).`;
-
-      // 5. Pengeluaran per Kategori
-      const expEntries = Object.entries(m.expenseCatMap).sort((a, b) => b[1] - a[1]);
-      const expLabels = expEntries.length ? expEntries.map(e => e[0]) : ['Tidak ada'];
-      const expValues = expEntries.length ? expEntries.map(e => e[1]) : [0];
-
-      upsertChart('chartExpenseByCategory', {
-        type: 'bar',
-        data: {
-          labels: expLabels,
-          datasets: [{
-            label: 'Pengeluaran (Rp)',
-            data: expValues,
-            backgroundColor: ['#ec4899', '#f43f5e', '#c084fc', '#f9a8d4', '#fb923c'],
-            borderRadius: 6,
-            barThickness: 20
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => {
-                  const pct = m.totalCredit > 0 ? ((ctx.raw / m.totalCredit) * 100).toFixed(1) : '0.0';
-                  return ` ${formatIDR(ctx.raw)} (${pct}%)`;
-                }
-              }
-            }
-          },
-          scales: {
-            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            y: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
-          }
-        }
-      });
-
-      if (expEntries.length > 0 && m.totalCredit > 0) {
-        const [topCat, topVal] = expEntries[0];
-        const topPct = ((topVal / m.totalCredit) * 100).toFixed(1).replace('.', ',');
-        document.getElementById('topExpenseCatText').textContent = `${topCat} (${topPct}%)`;
-        const secondInfo = expEntries[1]
-          ? `, diikuti ${expEntries[1][0]} (${((expEntries[1][1] / m.totalCredit) * 100).toFixed(1).replace('.', ',')}%)`
-          : '';
-        document.getElementById('explainExpenseCat').textContent =
-          `${topCat} menjadi pos terbesar senilai ${formatIDR(topVal)} (${topPct}%)${secondInfo}.`;
-      } else {
-        document.getElementById('topExpenseCatText').textContent = '-';
-        document.getElementById('explainExpenseCat').textContent = 'Belum ada transaksi pengeluaran pada filter aktif.';
-      }
-
-      // 6. Pendapatan per Kategori
-      const incEntries = Object.entries(m.incomeCatMap).sort((a, b) => b[1] - a[1]);
-      const incLabels = incEntries.length ? incEntries.map(e => e[0]) : ['Tidak ada'];
-      const incValues = incEntries.length ? incEntries.map(e => e[1]) : [0];
-
-      upsertChart('chartIncomeByCategory', {
-        type: 'bar',
-        data: {
-          labels: incLabels,
-          datasets: [{
-            label: 'Pemasukan (Rp)',
-            data: incValues,
-            backgroundColor: ['#10b981', '#0ea5e9', '#8b5cf6', '#14b8a6'],
-            borderRadius: 6,
-            barThickness: 22
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => {
-                  const pct = m.totalDebit > 0 ? ((ctx.raw / m.totalDebit) * 100).toFixed(1) : '0.0';
-                  return ` ${formatIDR(ctx.raw)} (${pct}%)`;
-                }
-              }
-            }
-          },
-          scales: {
-            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            y: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } }
-          }
-        }
-      });
-
-      if (incEntries.length > 0 && m.totalDebit > 0) {
-        const [topIncCat, topIncVal] = incEntries[0];
-        const topIncPct = ((topIncVal / m.totalDebit) * 100).toFixed(1).replace('.', ',');
-        document.getElementById('topIncomeCatText').textContent = `${topIncCat} (${topIncPct}%)`;
-        document.getElementById('explainIncomeCat').textContent =
-          `Sumber dana masuk utama berasal dari ${topIncCat} sebesar ${formatIDR(topIncVal)} (${topIncPct}% dari total debit).`;
-      } else {
-        document.getElementById('topIncomeCatText').textContent = '-';
-        document.getElementById('explainIncomeCat').textContent = 'Belum ada transaksi pemasukan pada filter aktif.';
-      }
-
-      // 7. Pembayaran (Distribusi Metode Bayar)
-      const payLabels = Object.keys(m.methodMap);
-      const payVolumes = payLabels.map(k => m.methodMap[k].totalVolume);
-      const totalVolAll = payVolumes.reduce((a, b) => a + b, 0);
-      const payColors = ['#db2777', '#fb7185', '#f59e0b', '#14b8a6'];
-
-      upsertChart('chartPaymentShare', {
-        type: 'doughnut',
-        data: {
-          labels: payLabels.length ? payLabels : ['Tidak ada'],
-          datasets: [{
-            data: payVolumes.length ? payVolumes : [1],
-            backgroundColor: payColors,
-            borderWidth: 2,
-            borderColor: '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '58%',
-          plugins: {
-            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => {
-                  const met = ctx.label;
-                  const cnt = m.methodMap[met]?.count || 0;
-                  return ` ${met}: ${formatIDR(ctx.raw)} (${cnt}x)`;
-                }
-              }
-            }
-          }
-        }
-      });
-
-      document.getElementById('paymentBreakdownList').innerHTML = payLabels.map((met, idx) => {
-        const item = m.methodMap[met];
-        const sharePct = totalVolAll > 0 ? ((item.totalVolume / totalVolAll) * 100).toFixed(1) : '0.0';
-        return `
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="inline-flex items-center gap-1.5 font-medium text-slate-600">
-              <span class="h-2 w-2 rounded-full" style="background:${payColors[idx % payColors.length]}"></span>
-              ${met} (${item.count}x)
-            </span>
-            <strong class="text-slate-800">${sharePct}%</strong>
-          </div>
-        `;
-      }).join('');
-
-      if (payLabels.length > 0 && totalVolAll > 0) {
-        const sortedPay = [...payLabels].sort((a, b) => m.methodMap[b].totalVolume - m.methodMap[a].totalVolume);
-        const topPay = sortedPay[0];
-        const topPayPct = ((m.methodMap[topPay].totalVolume / totalVolAll) * 100).toFixed(1).replace('.', ',');
-        document.getElementById('explainPaymentMethod').textContent =
-          `Metode ${topPay} mendominasi ${topPayPct}% dari seluruh perputaran transaksi (${m.methodMap[topPay].count} transaksi).`;
-      }
-
-      // 8. Alokasi Anggaran
-      const needsSpent = (m.expenseCatMap['Transportasi'] || 0) + (m.expenseCatMap['Makanan & Minuman'] || 0);
-      const wantsSpent = Math.max(0, m.totalCredit - needsSpent);
-      const savedAlloc = Math.max(0, m.effectiveSavingsTotal);
-
-      upsertChart('chartBudgetAllocation', {
-        type: 'doughnut',
-        data: {
-          labels: ['Kebutuhan Pokok', 'Belanja & Lainnya', 'Alokasi Tabungan'],
-          datasets: [{
-            data: [needsSpent, wantsSpent, savedAlloc],
-            backgroundColor: ['#ec4899', '#f59e0b', '#10b981'],
-            borderWidth: 2,
-            borderColor: '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '58%',
-          plugins: {
-            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 9.5 } } },
-            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${formatIDR(ctx.raw)}` } }
-          }
-        }
-      });
-
-      const baseBudgetRef = Math.max(m.totalDebit, m.totalCredit, 1);
-      const needsPct = Math.min(100, (needsSpent / baseBudgetRef) * 100);
-      const wantsPct = Math.min(100, (wantsSpent / baseBudgetRef) * 100);
-      const savedPct = Math.min(100, (savedAlloc / baseBudgetRef) * 100);
-
-      const allocItems = [
-        { label: 'Kebutuhan Pokok', val: needsSpent, pct: needsPct, color: 'bg-pink-500' },
-        { label: 'Belanja & Lainnya', val: wantsSpent, pct: wantsPct, color: 'bg-amber-500' },
-        { label: 'Alokasi Tabungan', val: savedAlloc, pct: savedPct, color: 'bg-emerald-500' }
-      ];
-
-      document.getElementById('budgetAllocationBars').innerHTML = allocItems.map(item => `
-        <div>
-          <div class="flex justify-between text-[10.5px] mb-0.5">
-            <span class="text-slate-600 font-medium">${item.label}</span>
-            <strong class="text-slate-800">${formatIDR(item.val)} (${item.pct.toFixed(1)}%)</strong>
-          </div>
-          <div class="h-1.5 w-full rounded-full bg-pink-100 overflow-hidden">
-            <div class="h-full rounded-full ${item.color}" style="width:${item.pct}%"></div>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('explainBudgetAlloc').textContent =
-        `Kebutuhan pokok menyerap ${needsPct.toFixed(1).replace('.', ',')}% anggaran, belanja & lainnya ${wantsPct.toFixed(1).replace('.', ',')}%, dan alokasi tabungan ${savedPct.toFixed(1).replace('.', ',')}%.`;
-    }
-
+// ... existing code ... -->
     // =========================================================================
     // 9. RENDER DASHBOARD 2 — PREDIKSI, ANOMALI ADAPTIF, OPTIMASI & BI SUMMARY
     // =========================================================================
     function renderDashboard2(m) {
+      // 0. Adaptive Budget Alert (Early Warning System)
+      renderAdaptiveBudgetAlert(m);
+
       // 1. Evaluasi Debit & Evaluasi Kredit + Metode Paling Relevan
       document.getElementById('evalDebitSubtitle').textContent = `Debit Mendekati ${m.bestDebitMethod}`;
-      document.getElementById('evalDebitActualVal').textContent = formatIDR(m.actualLastDebit);
-      document.getElementById('evalDebitHaText').textContent = formatIDR(m.histDebitAvg);
-      document.getElementById('evalDebitWmaText').textContent = formatIDR(m.wmaDebit);
-      document.getElementById('evalDebitDiffText').textContent = formatIDR(m.bestDebitDiff);
-      document.getElementById('evalDebitAccText').textContent = `${m.accDebit.toFixed(1).replace('.', ',')}%`;
-
-      upsertChart('chartEvalDebit', {
-        type: 'bar',
-        data: {
-          labels: ['Debit HA', 'Debit WMA'],
-          datasets: [
-            {
-              type: 'line',
-              label: `Aktual (${m.lastMonthLabel})`,
-              data: [m.actualLastDebit, m.actualLastDebit],
-              borderColor: '#be185d',
-              borderWidth: 2,
-              borderDash: [5, 5],
-              pointRadius: 0
-            },
-            {
-              type: 'bar',
-              label: 'Prediksi Debit',
-              data: [m.histDebitAvg, m.wmaDebit],
-              backgroundColor: ['#f43f5e', '#f59e0b'],
-              borderRadius: 8,
-              barThickness: 42
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
-          }
-        }
-      });
-
-      document.getElementById('evalCreditSubtitle').textContent = `Kredit Mendekati ${m.bestCreditMethod}`;
-      document.getElementById('evalCreditActualVal').textContent = formatIDR(m.actualLastCredit);
-      document.getElementById('evalCreditHaText').textContent = formatIDR(m.histCreditAvg);
-      document.getElementById('evalCreditWmaText').textContent = formatIDR(m.wmaCredit);
-      document.getElementById('evalCreditDiffText').textContent = formatIDR(m.bestCreditDiff);
-      document.getElementById('evalCreditAccText').textContent = `${m.accCredit.toFixed(1).replace('.', ',')}%`;
-
-      upsertChart('chartEvalCredit', {
-        type: 'bar',
-        data: {
-          labels: ['Kredit HA', 'Kredit WMA'],
-          datasets: [
-            {
-              type: 'line',
-              label: `Aktual (${m.lastMonthLabel})`,
-              data: [m.actualLastCredit, m.actualLastCredit],
-              borderColor: '#0f766e',
-              borderWidth: 2,
-              borderDash: [5, 5],
-              pointRadius: 0
-            },
-            {
-              type: 'bar',
-              label: 'Prediksi Kredit',
-              data: [m.histCreditAvg, m.wmaCredit],
-              backgroundColor: ['#10b981', '#2dd4bf'],
-              borderRadius: 8,
-              barThickness: 42
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
-          }
-        }
-      });
-
-      // Box Metode Paling Relevan
-      document.getElementById('bestDebitMethodBadge').textContent = m.bestDebitMethod;
-      const otherDebitName = m.bestDebitShort === 'WMA' ? 'Historical Average (HA)' : 'Weighted Moving Average (WMA)';
-      const otherDebitDiff = m.bestDebitShort === 'WMA' ? m.diffDebitHA : m.diffDebitWMA;
-      document.getElementById('bestDebitMethodDesc').textContent =
-        `${m.bestDebitMethod} (${m.bestDebitShort}) lebih relevan dengan selisih ${formatIDR(m.bestDebitDiff)} (akurasi ${m.accDebit.toFixed(1).replace('.', ',')}%) dibandingkan ${otherDebitName} yang selisihnya ${formatIDR(otherDebitDiff)}.`;
-
-      document.getElementById('bestCreditMethodBadge').textContent = m.bestCreditMethod;
-      const otherCreditName = m.bestCreditShort === 'WMA' ? 'Historical Average (HA)' : 'Weighted Moving Average (WMA)';
-      const otherCreditDiff = m.bestCreditShort === 'WMA' ? m.diffCreditHA : m.diffCreditWMA;
-      document.getElementById('bestCreditMethodDesc').textContent =
-        `${m.bestCreditMethod} (${m.bestCreditShort}) lebih relevan dengan selisih ${formatIDR(m.bestCreditDiff)} (akurasi ${m.accCredit.toFixed(1).replace('.', ',')}%) dibandingkan ${otherCreditName} yang selisihnya ${formatIDR(otherCreditDiff)}.`;
-
-      // 2. Prediksi Tabungan
-      document.getElementById('predMonthlySavingText').textContent = formatIDR(m.histNetAvg);
-      document.getElementById('predTotalSavingText').textContent = formatIDR(m.netBalance);
-      const isPredTargetMet = m.netBalance >= m.targetSavingsRp;
-      const predEstBadge = document.getElementById('predSavingsEstBadge');
-      predEstBadge.textContent = isPredTargetMet ? 'Estimasi Target: Tercapai' : 'Estimasi Target: Belum Tercapai';
-      predEstBadge.className = isPredTargetMet
-        ? 'rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700'
-        : 'rounded-full bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-rose-700';
-
-      upsertChart('chartPredSavingsSimple', {
-        type: 'bar',
-        data: {
-          labels: ['Tabungan / Bulan', 'Total Tabungan'],
-          datasets: [{
-            data: [Math.max(0, m.histNetAvg), Math.max(0, m.netBalance)],
-            backgroundColor: ['#f43f5e', '#3b82f6'],
-            borderRadius: 6,
-            barThickness: 28
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
-          }
-        }
-      });
-
-      document.getElementById('explainPredSavings').textContent = isPredTargetMet
-        ? `Dengan proyeksi tabungan bulanan ${formatIDR(m.histNetAvg)}/bulan, total tabungan ${formatIDR(m.netBalance)} telah memenuhi target ${formatIDR(m.targetSavingsRp)}.`
-        : `Dengan proyeksi tabungan ${formatIDR(m.histNetAvg)}/bulan, total tabungan ${formatIDR(m.netBalance)} masih membutuhkan tambahan ${formatIDR(m.targetSavingsRp - m.netBalance)}.`;
-
-      // 3. Prediksi Sisa Saldo per Metode Bayar + Grand Total
-      const grandEl = document.getElementById('predBalanceGrandText');
-      grandEl.textContent = formatIDR(m.histNetAvg);
-
-      const defaultMethods = ['Cash', 'QRIS', 'Transfer'];
-      const allMethods = [...new Set([...defaultMethods, ...Object.keys(m.methodMap)])];
-      const predMethodVals = allMethods.map(met => {
-        const info = m.methodMap[met] || { debit: 0, credit: 0 };
-        return (info.debit - info.credit) / m.monthCount;
-      });
-
-      const predLabels3 = [...allMethods, 'Grand Total'];
-      const predValues3 = [...predMethodVals, m.histNetAvg];
-      const predColors3 = predValues3.map((v, idx) => {
-        if (idx === predValues3.length - 1) return v >= 0 ? '#10b981' : '#e11d48';
-        return v >= 0 ? '#f59e0b' : '#f43f5e';
-      });
-
-      upsertChart('chartPredMethodBalance', {
-        type: 'bar',
-        data: {
-          labels: predLabels3,
-          datasets: [{
-            label: 'Prediksi Saldo / Bulan',
-            data: predValues3,
-            backgroundColor: predColors3,
-            borderRadius: 6,
-            barThickness: 20
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` Prediksi/Bln: ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            x: { grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
-          }
-        }
-      });
-
-      document.getElementById('predMethodSummaryRow').innerHTML = allMethods.slice(0, 3).map((met, idx) => {
-        const v = predMethodVals[idx];
-        return `
-          <div class="rounded-lg bg-pink-50/50 p-1.5 border border-pink-100/80">
-            <p class="text-[10px] font-medium text-slate-500">${met} / Bln</p>
-            <p class="font-bold ${v >= 0 ? 'text-teal-700' : 'text-rose-600'} text-[11px]">${formatIDR(v)}</p>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('explainPredBalance').textContent =
-        `Proyeksi saldo bulanan gabungan sebesar ${formatIDR(m.histNetAvg)}/bulan ditopang terutama oleh ${allMethods[0]} (${formatIDR(predMethodVals[0])}/bulan).`;
-
-      // 4. Adaptability Batas Pengeluaran & Anomali Harian (1–31)
-      document.getElementById('adaptSafeLimitText').textContent = `${formatIDR(m.safeDailyLimit)}/Hari`;
-      document.getElementById('adaptUclLimitText').textContent = `${formatIDR(m.uclDailyLimit)}/Hari`;
-
-      const dayLabels = Array.from({ length: 31 }, (_, i) => `${i + 1}`);
-      const dailyExpSeries = dayLabels.map((_, i) => m.dailyCredit[i + 1]);
-      const pointColors = dailyExpSeries.map(val => {
-        if (val >= m.uclDailyLimit && m.uclDailyLimit > 0) return '#e11d48'; // Anomali Merah
-        if (val > m.safeDailyLimit && val > 0) return '#f59e0b'; // Warning Kuning
-        return '#10b981'; // Normal Hijau
-      });
-
-      upsertChart('chartAdaptiveAnomaly', {
-        type: 'line',
-        data: {
-          labels: dayLabels,
-          datasets: [
-            {
-              label: 'Pengeluaran Harian',
-              data: dailyExpSeries,
-              borderColor: '#94a3b8',
-              borderWidth: 2,
-              tension: 0.32,
-              pointRadius: 4.5,
-              pointHoverRadius: 6,
-              pointBackgroundColor: pointColors,
-              pointBorderColor: '#ffffff',
-              pointBorderWidth: 1.5,
-              fill: false
-            },
-            {
-              label: 'Batas Aman Adaptif',
-              data: dayLabels.map(() => m.safeDailyLimit),
-              borderColor: '#f59e0b',
-              borderWidth: 1.8,
-              borderDash: [5, 5],
-              pointRadius: 0,
-              fill: false
-            },
-            {
-              label: 'Batas Anomali (UCL +1.5σ)',
-              data: dayLabels.map(() => m.uclDailyLimit),
-              borderColor: '#e11d48',
-              borderWidth: 1.8,
-              borderDash: [3, 4],
-              pointRadius: 0,
-              fill: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}`
-              }
-            }
-          },
-          scales: {
-            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
-            y: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } }
-          }
-        }
-      });
-
-      const normPct = m.activeDaysCount > 0 ? Math.round((m.normalDays / m.activeDaysCount) * 100) : 100;
-      const adaptPill = document.getElementById('adaptStatusPill');
-      if (m.anomalyDays > 0 || normPct < 60) {
-        adaptPill.textContent = 'Perlu Pengendalian';
-        adaptPill.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800';
-      } else {
-        adaptPill.textContent = 'Terkendali Baik';
-        adaptPill.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800';
-      }
-
-      document.getElementById('adaptStatsMeta').textContent =
-        `CV ${m.cvDailyPct.toFixed(1).replace('.', ',')}% • ${m.activeDaysCount} Hari Aktif (${m.normalDays} Normal, ${m.warningDays} Warning, ${m.anomalyDays} Anomali)`;
-
-      document.getElementById('adaptConclusionNarrative').textContent =
-        `Sebanyak ${m.normalDays} dari ${m.activeDaysCount} hari aktif (${normPct}%) berada pada zona Normal. Puncak pengeluaran terjadi pada ${m.peakDateStr} (${formatIDR(m.peakDateVal)}). Batas aman adaptif dihitung dari WMA harian aktif (${formatIDR(m.safeDailyLimit)}/hari) dengan batas anomali +1,5σ (${formatIDR(m.uclDailyLimit)}/hari). Disarankan menahan pengeluaran harian di bawah ${formatIDR(m.safeDailyLimit)} terutama pada tanggal rawan lonjakan.`;
-
-      // 5. Optimasi Pengeluaran & Tabungan
-      const optGap = m.netSavingsAfterEmergency - m.targetSavingsRp;
-      const isOptAchieved = optGap >= 0;
-
-      document.getElementById('optSummaryInlineText').textContent =
-        `Pangkas ${m.cutPct}% (+${formatIDR(m.simSavedTotal)}) • ${isOptAchieved ? `Surplus +${formatIDR(optGap)}` : `Kurang ${formatIDR(Math.abs(optGap))}`}`;
-      document.getElementById('optSummaryInlineText').className =
-        `mt-1 text-xs font-bold ${isOptAchieved ? 'text-emerald-700' : 'text-rose-600'}`;
-
-      const optStatusEl = document.getElementById('optAchievedStatusText');
-      optStatusEl.textContent = isOptAchieved ? 'Tercapai' : 'Tidak Tercapai';
-      optStatusEl.className = `mt-0.5 block text-sm font-extrabold ${isOptAchieved ? 'text-emerald-600' : 'text-rose-600'}`;
-      document.getElementById('optAchievedSubText').textContent = isOptAchieved
-        ? `Surplus +${formatIDR(optGap)}`
-        : `Kurang ${formatIDR(Math.abs(optGap))}`;
-
-      document.getElementById('optCatPctNote').textContent = `${m.cutPct}%`;
-
-      // Grafik Kiri Optimasi: Dampak ke Proyeksi Tabungan
-      upsertChart('chartOptSavingsImpact', {
-        type: 'bar',
-        data: {
-          labels: ['Proyeksi Tabungan Awal', 'Proyeksi Total Setelah Optimasi'],
-          datasets: [{
-            data: [Math.max(0, m.netBalance), Math.max(0, m.netSavingsAfterEmergency)],
-            backgroundColor: ['#f472b6', isOptAchieved ? '#10b981' : '#f59e0b'],
-            borderRadius: 6,
-            barThickness: 28
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            y: { grid: { display: false }, ticks: { font: { size: 10.5, weight: '600' } } }
-          }
-        }
-      });
-
-      // Grafik Kanan Optimasi: Optimasi Pengeluaran per Kategori (Batas Bulanan setelah dipangkas)
-      const optCatEntries = Object.entries(m.expenseCatMap).sort((a, b) => b[1] - a[1]);
-      const optCatLabels = optCatEntries.length ? optCatEntries.map(e => e[0]) : ['Tidak ada'];
-      const optCatMonthlyLimits = optCatEntries.length
-        ? optCatEntries.map(e => (e[1] / m.monthCount) * (1 - m.cutPct / 100))
-        : [0];
-
-      upsertChart('chartOptCategoryLimits', {
-        type: 'bar',
-        data: {
-          labels: optCatLabels,
-          datasets: [{
-            label: 'Batas Pengeluaran Optimasi / Bln',
-            data: optCatMonthlyLimits,
-            backgroundColor: '#e11d48',
-            borderRadius: 6,
-            barThickness: 20
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => ` Batas/Bln: ${formatIDR(ctx.raw)}` } }
-          },
-          scales: {
-            x: { beginAtZero: true, grid: { color: '#fdf2f8' }, ticks: { callback: v => formatShortK(v), font: { size: 10 } } },
-            y: { grid: { display: false }, ticks: { font: { size: 10.5, weight: '600' } } }
-          }
-        }
-      });
-
-      const totalOptMonthlyLimit = optCatMonthlyLimits.reduce((a, b) => a + b, 0);
-      document.getElementById('explainOptimizationBox').textContent =
-        `Dengan pemangkasan belanja ${m.cutPct}% (+${formatIDR(m.simSavedTotal)}) dan penyisihan dana darurat ${formatIDR(m.emergencyFundRp)}, proyeksi tabungan bersih menjadi ${formatIDR(m.netSavingsAfterEmergency)} dengan batas pengeluaran bulanan optimal ${formatIDR(totalOptMonthlyLimit)}/bulan.`;
-
-      // 6. Kesimpulan Keseluruhan & Rekomendasi BI
-      const healthBadge = document.getElementById('biOverallHealthBadge');
-      if (m.netBalance >= m.targetSavingsRp && m.anomalyDays <= 3) {
-        healthBadge.textContent = 'Status Keuangan: Sehat & Surplus';
-        healthBadge.className = 'rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800';
-      } else if (m.netBalance >= 0) {
-        healthBadge.textContent = 'Status Keuangan: Surplus Perlu Pengendalian';
-        healthBadge.className = 'rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800';
-      } else {
-        healthBadge.textContent = 'Status Keuangan: Defisit Kritis';
-        healthBadge.className = 'rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-800';
-      }
-
-      const topExpCat = optCatEntries[0] ? optCatEntries[0][0] : 'Transportasi';
-      const topExpCatVal = optCatEntries[0] ? optCatEntries[0][1] : 0;
-      const topExpCatShare = m.totalCredit > 0 ? ((topExpCatVal / m.totalCredit) * 100).toFixed(1).replace('.', ',') : '0,0';
-
-      document.getElementById('biConclusionList').innerHTML = `
-        <li><strong>Kinerja Arus Kas:</strong> Total pemasukan ${formatIDR(m.totalDebit)} melampaui pengeluaran ${formatIDR(m.totalCredit)}, menghasilkan sisa saldo ${formatIDR(m.netBalance)} (rasio tabungan ${m.savingsRatio.toFixed(1).replace('.', ',')}%).</li>
-        <li><strong>Akurasi Model Prediksi:</strong> Untuk memproyeksikan pemasukan, metode <strong>${m.bestDebitMethod}</strong> paling akurat (${m.accDebit.toFixed(1).replace('.', ',')}%), sedangkan untuk pengeluaran metode <strong>${m.bestCreditMethod}</strong> memiliki tingkat kesesuaian tertinggi (${m.accCredit.toFixed(1).replace('.', ',')}%).</li>
-        <li><strong>Pola &amp; Risiko Harian:</strong> Terdeteksi <strong>${m.anomalyDays} hari anomali</strong> yang melewati batas UCL ${formatIDR(m.uclDailyLimit)}/hari, dengan puncak belanja pada tanggal ${m.peakDateStr} (${formatIDR(m.peakDateVal)}).</li>
-      `;
-
-      const suggestedCut = Math.max(10, m.cutPct || 10);
+// ... existing code ... -->
       const potentialExtraSave = m.totalCredit * (suggestedCut / 100);
       document.getElementById('biRecommendationList').innerHTML = `
         <li><strong>Pengendalian Pos Utama (${topExpCat}):</strong> Karena ${topExpCat} menyerap ${topExpCatShare}% pengeluaran (${formatIDR(topExpCatVal)}), terapkan pagu belanja mingguan dan pangkas minimal ${suggestedCut}% untuk menambah tabungan sebesar <strong>+${formatIDR(potentialExtraSave)}</strong>.</li>
@@ -2252,182 +1390,191 @@
       `;
     }
 
+    function renderAdaptiveBudgetAlert(m) {
+      const iconBox = document.getElementById('abaHeaderIconBox');
+      const globalBadge = document.getElementById('abaGlobalStatusBadge');
+      const burnStatusTag = document.getElementById('abaBurnStatusTag');
+      const burnRateText = document.getElementById('abaBurnRatePctText');
+      const burnRateBar = document.getElementById('abaBurnRateBar');
+      const bufferTag = document.getElementById('abaBufferTag');
+      const bufferVal = document.getElementById('abaSafeBufferVal');
+      const suggestedActionMini = document.getElementById('abaSuggestedActionMini');
+
+      document.getElementById('abaMonthlyCeilingText').textContent = `${formatIDR(m.adaptiveMonthlyCeiling)}/bln`;
+      document.getElementById('abaAdjustedIncomeText').textContent = `${formatIDR(m.adjustedMonthlyIncome)}/bln`;
+      document.getElementById('abaCatBasisLabel').textContent = m.abaIncomeDropPct > 0
+        ? `Pemasukan Turun -${m.abaIncomeDropPct}%`
+        : 'Pemasukan Normal (HA)';
+
+      const burnStr = `${m.monthlyBurnRatePct.toFixed(1).replace('.', ',')}%`;
+      burnRateText.textContent = burnStr;
+      burnRateBar.style.width = `${Math.min(100, Math.max(0, m.monthlyBurnRatePct))}%`;
+
+      const isCritical = m.monthlyBurnRatePct >= 95 || m.effectiveMonthlyCredit > m.adjustedMonthlyIncome;
+      const isWarning = !isCritical && (m.monthlyBurnRatePct > m.abaWarnPct || m.anomalyDays > 0);
+
+      if (isCritical) {
+        iconBox.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700 font-extrabold text-sm shadow-sm';
+        iconBox.textContent = '🚨';
+        globalBadge.className = 'rounded-full bg-rose-100 px-3 py-0.5 text-xs font-extrabold text-rose-800 border border-rose-300';
+        globalBadge.textContent = `KRITIS / ANOMALI • BURN RATE ${burnStr}`;
+        burnStatusTag.className = 'rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700';
+        burnStatusTag.textContent = 'Over Limit';
+        burnRateText.className = 'text-xl font-extrabold text-rose-600';
+        burnRateBar.className = 'h-full rounded-full bg-rose-600 transition-all duration-300';
+      } else if (isWarning) {
+        iconBox.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 font-extrabold text-sm shadow-sm';
+        iconBox.textContent = '⚠';
+        globalBadge.className = 'rounded-full bg-amber-100 px-3 py-0.5 text-xs font-extrabold text-amber-800 border border-amber-300';
+        globalBadge.textContent = `WARNING • BURN RATE ${burnStr}`;
+        burnStatusTag.className = 'rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800';
+        burnStatusTag.textContent = 'Waspada';
+        burnRateText.className = 'text-xl font-extrabold text-amber-600';
+        burnRateBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+      } else {
+        iconBox.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 font-extrabold text-sm shadow-sm';
+        iconBox.textContent = '✓';
+        globalBadge.className = 'rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-extrabold text-emerald-800 border border-emerald-300';
+        globalBadge.textContent = `AMAN • BURN RATE ${burnStr}`;
+        burnStatusTag.className = 'rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700';
+        burnStatusTag.textContent = 'Terkendali';
+        burnRateText.className = 'text-xl font-extrabold text-emerald-600';
+        burnRateBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+      }
+
+      if (m.safeBudgetBuffer >= 0) {
+        bufferTag.className = 'rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700';
+        bufferTag.textContent = 'Dalam Pagu';
+        bufferVal.className = 'text-xl font-extrabold text-emerald-600';
+        bufferVal.textContent = `+${formatIDR(m.safeBudgetBuffer)}`;
+        suggestedActionMini.textContent = 'Status: Pengeluaran bulanan masih di bawah pagu aman';
+      } else {
+        const overAmt = Math.abs(m.safeBudgetBuffer);
+        bufferTag.className = 'rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700';
+        bufferTag.textContent = 'Melewati Pagu';
+        bufferVal.className = 'text-xl font-extrabold text-rose-600';
+        bufferVal.textContent = `-${formatIDR(overAmt)}`;
+        suggestedActionMini.textContent = `Saran: Efisiensi minimal ${formatIDR(overAmt)}/bln`;
+      }
+
+      // Pemantauan Pagu Adaptif per Kategori
+      const catEntries = Object.entries(m.expenseCatMap).sort((a, b) => b[1] - a[1]);
+      const totalExpRef = Math.max(m.totalCredit, 1);
+      const catGrid = document.getElementById('abaCategoryAlertGrid');
+
+      if (catEntries.length === 0) {
+        catGrid.innerHTML = '<p class="text-xs text-slate-400 col-span-2">Tidak ada transaksi pengeluaran pada filter saat ini.</p>';
+      } else {
+        catGrid.innerHTML = catEntries.map(([cat, totalCatVal]) => {
+          const monthlyActualCat = (totalCatVal / m.monthCount) * (1 - m.cutPct / 100);
+          const historicalShare = totalCatVal / totalExpRef;
+          // Alokasi pagu adaptif proporsional berdasarkan bobot kebutuhan kategori terhadap pagu aman bulanan
+          const adaptiveCatCeiling = m.adaptiveMonthlyCeiling * historicalShare;
+          const usageRatioPct = adaptiveCatCeiling > 0 ? (monthlyActualCat / adaptiveCatCeiling) * 100 : 100;
+          const isOverCat = monthlyActualCat > adaptiveCatCeiling + 1;
+          const isNearCat = !isOverCat && usageRatioPct >= 90;
+
+          let badgeCls = 'bg-emerald-100 text-emerald-700';
+          let badgeLabel = 'Aman';
+          let barCls = 'bg-emerald-500';
+          if (isOverCat) {
+            badgeCls = 'bg-rose-100 text-rose-700';
+            badgeLabel = 'Melebihi Pagu';
+            barCls = 'bg-rose-500';
+          } else if (isNearCat) {
+            badgeCls = 'bg-amber-100 text-amber-800';
+            badgeLabel = 'Mendekati Batas';
+            barCls = 'bg-amber-500';
+          }
+
+          return `
+            <div class="rounded-xl border border-pink-100 bg-pink-50/35 p-3">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-xs font-bold text-slate-800 truncate">${cat}</span>
+                <span class="rounded-md px-2 py-0.5 text-[10px] font-bold ${badgeCls}">${badgeLabel}</span>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-500 mb-1.5">
+                <span>Aktual: <strong class="text-slate-800">${formatIDR(monthlyActualCat)}</strong>/bln</span>
+                <span>Pagu: <strong class="text-pink-700">${formatIDR(adaptiveCatCeiling)}</strong></span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-pink-100 overflow-hidden">
+                <div class="h-full rounded-full ${barCls}" style="width: ${Math.min(100, usageRatioPct)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Feed Notifikasi Early Warning & Rekomendasi Aksi Otomatis
+      const alerts = [];
+
+      if (m.safeBudgetBuffer < 0) {
+        alerts.push({
+          level: 'high',
+          title: `Burn Rate Bulanan (${burnStr}) Melewati Ambang ${m.abaWarnPct}%`,
+          desc: `Pengeluaran bulanan (${formatIDR(m.effectiveMonthlyCredit)}) melampaui pagu aman ${formatIDR(m.adaptiveMonthlyCeiling)} sebesar ${formatIDR(Math.abs(m.safeBudgetBuffer))}. Aktifkan pemangkasan belanja non-pokok minimal ${Math.min(40, Math.ceil((Math.abs(m.safeBudgetBuffer) / Math.max(m.histCreditAvg, 1)) * 100))}%.`
+        });
+      } else {
+        alerts.push({
+          level: 'ok',
+          title: `Burn Rate Bulanan (${burnStr}) Dalam Zona Aman`,
+          desc: `Tersisa ruang anggaran aman sebesar +${formatIDR(m.safeBudgetBuffer)}/bulan di bawah ambang ${m.abaWarnPct}% pemasukan.`
+        });
+      }
+
+      if (m.anomalyDays > 0) {
+        alerts.push({
+          level: 'high',
+          title: `Terdeteksi ${m.anomalyDays} Hari Lonjakan Anomali (≥ UCL ${formatIDR(m.uclDailyLimit)})`,
+          desc: `Puncak pengeluaran harian tercatat pada ${m.peakDateStr} (${formatIDR(m.peakDateVal)}). Terapkan batas pengeluaran harian adaptif maksimal ${formatIDR(m.safeDailyLimit)}/hari.`
+        });
+      }
+
+      if (catEntries.length > 0 && m.totalCredit > 0) {
+        const [topCat, topVal] = catEntries[0];
+        const sharePct = (topVal / m.totalCredit) * 100;
+        if (sharePct >= 50) {
+          alerts.push({
+            level: 'warn',
+            title: `Konsentrasi Pengeluaran Tinggi pada ${topCat} (${sharePct.toFixed(1).replace('.', ',')}%)`,
+            desc: `Pos ${topCat} menyerap ${formatIDR(topVal / m.monthCount)}/bulan. Jaga efisiensi pos pendamping (Makanan & Minuman / Belanja) agar keseimbangan tabungan tetap terjaga.`
+          });
+        }
+      }
+
+      if (m.abaIncomeDropPct > 0) {
+        alerts.push({
+          level: 'warn',
+          title: `Simulasi Penurunan Pemasukan -${m.abaIncomeDropPct}% Aktif`,
+          desc: `Estimasi pemasukan turun menjadi ${formatIDR(m.adjustedMonthlyIncome)}/bulan. Sistem menyarankan penundaan belanja diskresioner 100% agar arus kas tetap positif.`
+        });
+      }
+
+      document.getElementById('abaAlertCountBadge').textContent = `${alerts.length} Status Aktif`;
+      document.getElementById('abaNotificationsFeed').innerHTML = alerts.map(item => {
+        const styleMap = {
+          high: 'border-rose-200 bg-rose-50/70 text-rose-900',
+          warn: 'border-amber-200 bg-amber-50/70 text-amber-900',
+          ok: 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
+        };
+        const dotMap = {
+          high: 'bg-rose-600',
+          warn: 'bg-amber-500',
+          ok: 'bg-emerald-600'
+        };
+        return `
+          <div class="rounded-xl border p-2.5 ${styleMap[item.level]}">
+            <div class="flex items-center gap-1.5 text-xs font-bold mb-0.5">
+              <span class="h-2 w-2 rounded-full shrink-0 ${dotMap[item.level]}"></span>
+              <span>${item.title}</span>
+            </div>
+            <p class="text-[11px] leading-relaxed opacity-90 pl-3.5">${item.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
     // =========================================================================
     // 10. DYNAMIC EXCEL (.XLSX/.XLS) & CSV UPLOAD PARSER
     // =========================================================================
-    function normalizeDateValue(rawVal) {
-      if (!rawVal) return '';
-      if (typeof rawVal === 'number' && window.XLSX && XLSX.SSF) {
-        const parsed = XLSX.SSF.parse_date_code(rawVal);
-        if (parsed) {
-          const y = String(parsed.y).padStart(4, '0');
-          const m = String(parsed.m).padStart(2, '0');
-          const d = String(parsed.d).padStart(2, '0');
-          return `${y}-${m}-${d}`;
-        }
-      }
-      const str = String(rawVal).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
-      const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (slashMatch) {
-        const [, p1, p2, y] = slashMatch;
-        const m = Number(p1) > 12 ? p2 : p1;
-        const d = Number(p1) > 12 ? p1 : p2;
-        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      }
-      const dt = new Date(str);
-      if (!isNaN(dt.getTime())) {
-        return dt.toISOString().slice(0, 10);
-      }
-      return '';
-    }
-
-    function normalizeTransactionRow(row) {
-      const keys = Object.keys(row);
-      const findCol = (patterns) => {
-        const foundKey = keys.find(k => patterns.some(p => k.toLowerCase().trim().includes(p)));
-        return foundKey ? row[foundKey] : '';
-      };
-
-      const tanggal = normalizeDateValue(findCol(['tanggal', 'date', 'tgl', 'waktu']));
-      const kategori = String(findCol(['kategori', 'category', 'pos']) || 'Lainnya').trim();
-      const rawType = String(findCol(['tipe', 'type', 'jenis', 'arus', 'debit']) || '').toLowerCase().trim();
-      const metode = String(findCol(['metode', 'method', 'bayar', 'payment', 'pembayaran']) || 'Cash').trim();
-      const keterangan = String(findCol(['keterangan', 'deskripsi', 'catatan', 'note', 'desc']) || '-').trim();
-
-      let rawNominal = findCol(['nominal', 'jumlah', 'amount', 'nilai', 'total']);
-      if (typeof rawNominal === 'string') {
-        rawNominal = Number(rawNominal.replace(/[^0-9\-]/g, '')) || 0;
-      } else {
-        rawNominal = Number(rawNominal) || 0;
-      }
-
-      const isDebit =
-        rawType.includes('masuk') ||
-        rawType.includes('debit') ||
-        rawType.includes('income') ||
-        rawType.includes('pendapatan') ||
-        kategori.toLowerCase() === 'pemasukan';
-
-      return {
-        Tanggal: tanggal || '2026-09-01',
-        Kategori: kategori || (isDebit ? 'Pemasukan' : 'Lainnya'),
-        'Tipe Transaksi': isDebit ? 'Pemasukan' : 'Pengeluaran',
-        'Metode Bayar': metode || 'Cash',
-        Keterangan: keterangan || '-',
-        Nominal: Math.abs(rawNominal)
-      };
-    }
-
-    function handleFileUpload(file) {
-      if (!file) return;
-      if (typeof window.XLSX === 'undefined') {
-        showToast('Library Belum Siap', 'Library pembaca Excel/CSV gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.', true);
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-
-          const cleaned = jsonRows
-            .map(normalizeTransactionRow)
-            .filter(r => r.Nominal > 0);
-
-          if (cleaned.length === 0) {
-            showToast('Format Tidak Sesuai', 'Pastikan file memiliki kolom Tanggal, Kategori, Tipe Transaksi, Metode Bayar, dan Nominal.', true);
-            return;
-          }
-
-          rawTransactions = cleaned;
-          userManuallyEditedTargetRp = false;
-          const months = [...new Set(rawTransactions.map(r => r.Tanggal.slice(0, 7)))].sort();
-
-          document.getElementById('datasetBadge').textContent = `File: ${file.name} (${cleaned.length} Transaksi)`;
-          document.getElementById('datasetSubtitle').textContent =
-            months.length > 0
-              ? `Periode: ${formatMonthLabel(months[0])} – ${formatMonthLabel(months[months.length - 1])} • ${months.length} Bulan Aktif`
-              : `${cleaned.length} transaksi dimuat`;
-
-          const resetBtn = document.getElementById('btnResetDefault');
-          resetBtn.classList.remove('hidden');
-          resetBtn.classList.add('inline-flex');
-
-          populateFilterOptions();
-          applyAllFiltersAndRender();
-          showToast('Upload Berhasil', `${cleaned.length} transaksi dari "${file.name}" berhasil dimuat.`);
-        } catch (err) {
-          console.error(err);
-          showToast('Gagal Membaca File', 'Terjadi kesalahan saat memproses file Excel/CSV.', true);
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function resetToDefaultData() {
-      rawTransactions = [...DEFAULT_TRANSACTIONS];
-      userManuallyEditedTargetRp = false;
-      document.getElementById('fileInput').value = '';
-      document.getElementById('datasetBadge').textContent = 'Dataset Bawaan (136 Transaksi)';
-      document.getElementById('datasetSubtitle').textContent = 'Periode: September 2026 – November 2026 • 3 Bulan Aktif';
-
-      const resetBtn = document.getElementById('btnResetDefault');
-      resetBtn.classList.add('hidden');
-      resetBtn.classList.remove('inline-flex');
-
-      populateFilterOptions();
-      applyAllFiltersAndRender();
-      showToast('Dataset Direset', 'Kembali menggunakan 136 transaksi bawaan Dompet Digital.');
-    }
-
-    // =========================================================================
-    // 11. SAFE INITIALIZATION
-    // =========================================================================
-    function initDashboardApp() {
-      try {
-        const fileInput = document.getElementById('fileInput');
-        if (fileInput) {
-          fileInput.addEventListener('change', (ev) => {
-            if (ev.target.files && ev.target.files[0]) {
-              handleFileUpload(ev.target.files[0]);
-            }
-          });
-        }
-
-        const dropZone = document.getElementById('dropZone');
-        if (dropZone) {
-          dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZone.classList.add('border-pink-600', 'bg-pink-100/80');
-          });
-          dropZone.addEventListener('dragleave', () => {
-            dropZone.classList.remove('border-pink-600', 'bg-pink-100/80');
-          });
-          dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('border-pink-600', 'bg-pink-100/80');
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-              handleFileUpload(e.dataTransfer.files[0]);
-            }
-          });
-        }
-
-        populateFilterOptions();
-        applyAllFiltersAndRender();
-      } catch (err) {
-        console.error('Initialization error:', err);
-      }
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initDashboardApp);
-    } else {
-      initDashboardApp();
-    }
-  </script>
-</body>
-</html>
+// ... existing code ... -->
